@@ -19,12 +19,12 @@
   }
  },
  "collector": {
-  "lastRun": "Dec 4, 2026, 2:14 AM PT",
-  "ts": 1796379251,
+  "lastRun": "Dec 4, 2026, 3:16 AM PT",
+  "ts": 1796383013,
   "ok": true,
   "errors": [],
   "newPicks": 0,
-  "asksFetched": 1,
+  "asksFetched": 0,
   "paperFills": 0,
   "paperMisses": 0
  }
