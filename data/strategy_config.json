@@ -23,11 +23,17 @@
     "min_stake_ratio": 0.0,
     "max_hours_before": null,
     "blocked_leagues": [],
+    "sides": null,
+    "tabs": null,
+    "min_hours_before": null,
+    "only_leagues": null,
+    "pt_hours": null,
     "kalshi_verdicts": [
      "STRONG",
      "GOOD"
     ],
-    "kalshi_min_agree": 0
+    "kalshi_min_agree": 0,
+    "kalshi_require_slate": false
    },
    "reason": "Fresh start v1 defaults (Dec 4, 8:15 AM PT): Kalshi Scanner STRONG+GOOD picks, 30\u201380\u00a2, moneylines/spreads/totals. Learns only from Kalshi Scanner picks screened from 8:15 AM PT on.",
    "metrics": {
@@ -60,8 +66,8 @@
     }
    },
    "bar": "week-one loose",
-   "last_run_pt": "Dec 4, 2026, 10:41 AM PT",
-   "last_run_ts": 1796409695
+   "last_run_pt": "Dec 4, 2026, 11:47 AM PT",
+   "last_run_ts": 1796413624
   },
   "polymarket_scanner": {
    "feed": "polymarket_scanner",
@@ -83,9 +89,17 @@
     "min_stake_ratio": 0.0,
     "max_hours_before": null,
     "blocked_leagues": [],
+    "sides": null,
+    "tabs": null,
+    "min_hours_before": null,
+    "only_leagues": null,
+    "pt_hours": null,
     "poly_require_golden": true,
     "poly_slate_only": false,
-    "poly_min_backers": 1
+    "poly_min_backers": 1,
+    "poly_min_total_stake": 0,
+    "poly_min_top_stake": 0,
+    "poly_max_chase": null
    },
    "reason": "Fresh start v1 defaults (Dec 4, 8:15 AM PT): Polymarket Scanner Golden picks, skip picks led by a skip-list capper, 30\u201380\u00a2, moneylines/spreads/totals. Learns only from Polymarket Scanner picks screened from 8:15 AM PT on.",
    "metrics": {
@@ -118,12 +132,12 @@
     }
    },
    "bar": "week-one loose",
-   "last_run_pt": "Dec 4, 2026, 10:41 AM PT",
-   "last_run_ts": 1796409695
+   "last_run_pt": "Dec 4, 2026, 11:47 AM PT",
+   "last_run_ts": 1796413624
   }
  },
  "bar": "week-one loose",
  "loose_bar_ends_pt": "Dec 11, 2026, 8:15 AM PT",
- "last_run_pt": "Dec 4, 2026, 10:41 AM PT",
- "last_run_ts": 1796409695
+ "last_run_pt": "Dec 4, 2026, 11:47 AM PT",
+ "last_run_ts": 1796413624
 }
