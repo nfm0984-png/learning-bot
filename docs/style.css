@@ -50,3 +50,8 @@ footer{margin-top:20px}
 .toggle button.on{background:#7C5CFF;border-color:#7C5CFF;color:#fff}
 .tag.feed-k{background:#12324a;color:#7fd0ff}
 .tag.feed-p{background:#3a2150;color:#d3a8ff}
+
+.strat{padding:10px 0;border-bottom:1px solid rgba(36,48,87,.6)}.strat:last-child{border-bottom:0}
+.strat .sn{font-size:14px}
+.strat .sm{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted);margin-top:6px}
+.strat .sm b{color:var(--ink)}.strat .sm b.g{color:var(--green)}.strat .sm b.r{color:var(--red)}

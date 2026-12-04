@@ -180,13 +180,12 @@
       const sc=x=>x==null?'—':(x>=0?'+':'')+(x*100).toFixed(1)+'%';
       const rec=x=>`${x.w}–${x.l}${x.open?` <span class="muted small">(+${x.open} open)</span>`:''}`;
       const fw=x=>x.fwd?`${x.fwd.wins}–${x.fwd.losses} <span class="${cls(x.fwd.net_pnl)}">${money(x.fwd.net_pnl)}</span>`:'—';
-      const row=x=>`<tr><td><b>${esc(x.name)}</b><div class="muted small">${esc(x.rules)}</div></td><td>${esc(x.origin)}</td><td>${rec(x)}</td><td class="${cls(x.pnl)}">${money(x.pnl)}</td><td>${sc(x.shrunk)}</td><td>${x.valN}</td><td>${fw(x)}</td></tr>`;
-      const head='<thead><tr><th>Strategy</th><th>Origin</th><th>Replay W–L</th><th>P&L</th><th>Score*</th><th>Unseen</th><th>Since joining</th></tr></thead>';
-      const C=V.champion;
+      const row=x=>`<div class="strat"><div class="sn"><b>${esc(x.name)}</b> <span class="tag">${esc(x.origin)}</span></div><div class="muted small">${esc(x.rules)}</div>
+        <div class="sm"><span>Replay <b>${rec(x)}</b></span><span>P&L <b class="${cls(x.pnl)}">${money(x.pnl)}</b></span><span>Score* <b>${sc(x.shrunk)}</b></span><span>Unseen <b>${x.valN}</b></span><span>Since joining <b>${fw(x)}</b></span></div></div>`;
       body=`<div class="stats">${stat('Champion','v'+V.version,esc(C.name))}${stat('Shadow strategies',V.challengers.length,'paper books, never traded')}${stat('Retired',V.retired.length,'latest 30 shown')}${stat('Last run',esc((V.lastRunPt||'').replace(/, \d{4},/,',')),'every 30 min')}</div>
-      <div class="card"><h2>${feedTag(stFeed)} champion · v${V.version}</h2><div class="scroll"><table>${head}<tbody>${row(C)}</tbody></table></div>
+      <div class="card"><h2>${feedTag(stFeed)} champion · v${V.version}</h2>${row(C)}
         <p class="muted small" style="margin-top:8px">The champion's rules decide this feed's paper trades. Challengers replay the same feed's picks since ${esc(D.freshStart.pt)} as shadow books ($4 stake, same fees).</p></div>
-      <div class="card"><h2>Challengers being tested side by side</h2><div class="scroll"><table>${head}<tbody>${V.challengers.map(row).join('')||'<tr><td colspan="7" class="muted">none yet</td></tr>'}</tbody></table></div>
+      <div class="card"><h2>Challengers being tested side by side</h2>${V.challengers.map(row).join('')||'<p class="muted small">none yet</p>'}
         <p class="muted small" style="margin-top:8px">*Score = average return per trade, pulled toward this feed's average so a few lucky trades can't rank high. "Since joining" counts only picks the strategy never saw before it joined.</p></div>
       <div class="card"><h2>Promotion history</h2>${V.promoted.length?`<ul class="checks">${V.promoted.map(h=>`<li><span>${esc(h.text)}</span><b class="small muted">${esc(h.t_pt)}</b></li>`).join('')}</ul>`:'<p class="muted small">No promotions yet. A challenger needs 15+ replayed trades, 5+ unseen, a shadow record since joining, and a clear lead over the champion.</p>'}</div>
       <div class="card"><h2>Retired strategies</h2>${V.retired.length?`<ul class="checks">${V.retired.slice(0,12).map(r=>`<li><span><b>${esc(r.name)}</b> <span class="muted small">${esc(r.reason)}</span></span><b class="small muted">${esc(r.retired_pt)}</b></li>`).join('')}</ul>`:'<p class="muted small">Nobody retired yet.</p>'}</div>
