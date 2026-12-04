@@ -37,6 +37,41 @@
    "fee": 0.08,
    "cost": 3.4,
    "slip": 0.0
+  },
+  {
+   "key": "kalshi_scanner|KXNBAGAME-26DEC04PHIATL-ATL|YES|2026-12-04",
+   "feed": "kalshi_scanner",
+   "ticker": "KXNBAGAME-26DEC04PHIATL-ATL",
+   "side": "YES",
+   "srcs": [
+    "kalshi_scanner"
+   ],
+   "pickIds": [
+    "ks|2026-12-04|KXNBAGAME-26DEC04PHIATL-ATL|YES"
+   ],
+   "version": 1,
+   "ts": 1796409149,
+   "tsPt": "Dec 4, 2026, 10:32 AM PT",
+   "startTs": 1796428800,
+   "game": "Atlanta Hawks vs Philadelphia 76ers",
+   "label": "YES \u00b7 Atlanta",
+   "league": "NBA",
+   "kind": "moneyline",
+   "verdict": "GOOD",
+   "cappers": [],
+   "why": "Kalshi Scanner GOOD; 1 backer(s)",
+   "signalPrice": 0.49,
+   "maxPay": 0.53,
+   "limit": 0.51,
+   "ask": 0.49,
+   "filled": true,
+   "result": null,
+   "pnl": null,
+   "fillPrice": 0.49,
+   "contracts": 8,
+   "fee": 0.14,
+   "cost": 3.92,
+   "slip": 0.0
   }
  ],
  "stake": 4.0,
