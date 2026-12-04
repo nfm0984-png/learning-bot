@@ -1,0 +1,25 @@
+name: Grader (hourly)
+on:
+  schedule:
+    - cron: "20 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: learning-bot-writer
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Grader (hourly)
+        run: python3 grade.py
+      - name: Build site data
+        run: python3 build_site.py
+      - name: Commit
+        run: bash tools/commit.sh "chore: grade"

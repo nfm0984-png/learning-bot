@@ -1,0 +1,120 @@
+"""Build docs/data.json for the Learning Bot site (no secrets, paper only)."""
+from collections import defaultdict
+from lib import load_json, save_json, path, load_picks, now_ts, pt_str, pt_day, DOCS, TRIAL_HOURS, PAPER_STAKE
+import os
+
+PASS = {"min_wr": 60.0, "min_fill": 60.0, "max_slip_c": 2.0, "min_trades": 20, "max_day_share": 50.0}
+
+
+def group(trades, keyf):
+    g = defaultdict(lambda: {"n": 0, "w": 0, "l": 0, "pnl": 0.0, "open": 0, "miss": 0})
+    for t in trades:
+        for k in keyf(t):
+            d = g[k]
+            if not t.get("filled"):
+                d["miss"] += 1; continue
+            d["n"] += 1
+            if t.get("result") == "W":
+                d["w"] += 1
+            elif t.get("result") == "L":
+                d["l"] += 1
+            else:
+                d["open"] += 1
+            d["pnl"] += t.get("pnl") or 0
+    return sorted([{"key": k, **{**v, "pnl": round(v["pnl"], 2)}} for k, v in g.items()], key=lambda x: -x["pnl"])
+
+
+def trial_summary(trades, trial, now):
+    start = trial["startTs"]
+    end = start + TRIAL_HOURS * 3600
+    tt = [t for t in trades if t["ts"] >= start]
+    fills = [t for t in tt if t.get("filled")]
+    settled = [t for t in fills if t.get("result") in ("W", "L")]
+    w = sum(1 for t in settled if t["result"] == "W")
+    n = len(settled)
+    wr = 100 * w / n if n else None
+    avg_px = 100 * sum(t["fillPrice"] for t in settled) / n if n else None
+    pnl = round(sum(t["pnl"] for t in settled), 2)
+    attempts = len(tt)
+    fill_rate = 100 * len(fills) / attempts if attempts else None
+    slip = 100 * sum(t.get("slip") or 0 for t in fills) / len(fills) if fills else None
+    days = defaultdict(float)
+    for t in settled:
+        days[pt_day(t["ts"])] += t["pnl"]
+    day_share = 100 * max(days.values()) / pnl if (pnl > 0 and days) else None
+    checks = [
+        {"name": "Win rate ≥ 60% and above avg price paid", "ok": bool(wr is not None and wr >= PASS["min_wr"] and wr > (avg_px or 100)),
+         "value": f"{wr:.1f}% vs {avg_px:.1f}¢ avg" if wr is not None else "—"},
+        {"name": "P&L after fees positive", "ok": n > 0 and pnl > 0, "value": f"${pnl:+.2f}"},
+        {"name": "Fill rate ≥ 60%", "ok": bool(fill_rate is not None and fill_rate >= PASS["min_fill"]),
+         "value": f"{fill_rate:.0f}% ({len(fills)}/{attempts})" if fill_rate is not None else "—"},
+        {"name": "Avg slippage ≤ 2¢", "ok": bool(slip is not None and slip <= PASS["max_slip_c"]), "value": f"{slip:.2f}¢" if slip is not None else "—"},
+        {"name": "At least 20 settled trades", "ok": n >= PASS["min_trades"], "value": f"{n}/20"},
+        {"name": "No single day > 50% of profit", "ok": bool(pnl > 0 and day_share is not None and day_share <= PASS["max_day_share"]),
+         "value": f"{day_share:.0f}%" if day_share is not None else "—"},
+    ]
+    passed = sum(1 for c in checks if c["ok"])
+    if now < end:
+        status = "Running"
+    elif n < PASS["min_trades"]:
+        status = "Extended: waiting for 20 settled trades"
+    elif passed == len(checks):
+        status = "Passed: waiting for Noel's approval (never goes live by itself)"
+    else:
+        status = "Did not pass: stays on paper and keeps learning"
+    time_pct = min(100.0, 100 * (now - start) / (end - start))
+    return {"startPt": pt_str(start), "endPt": pt_str(end), "status": status, "hoursIn": round((now - start) / 3600, 1),
+            "timePct": round(time_pct, 1), "checks": checks, "passed": passed, "total": len(checks),
+            "meterPct": round(0.5 * time_pct + 50 * passed / len(checks), 1), "w": w, "l": n - w, "n": n,
+            "open": len(fills) - n, "misses": attempts - len(fills), "pnl": pnl, "winRate": round(wr, 1) if wr is not None else None,
+            "avgPrice": round(avg_px, 1) if avg_px is not None else None, "fillRate": round(fill_rate, 1) if fill_rate is not None else None,
+            "avgSlip": round(slip, 2) if slip is not None else None, "days": {k: round(v, 2) for k, v in sorted(days.items())}}
+
+
+def main():
+    now = now_ts()
+    paper = load_json(path("paper.json"), {"trades": []})
+    trades = paper["trades"]
+    trial = load_json(path("trial.json"), None)
+    cfg = load_json(path("strategy_config.json"), {})
+    log = load_json(path("learning_log.json"), {"runs": [], "versions": []})
+    cap = load_json(path("cappers.json"), {"board": [], "counts": {}})
+    st = load_json(path("status.json"), {})
+    seed = load_json(path("seed_meta.json"), {})
+    picks = load_picks()
+    counts = {"total": len(picks), "backfilled": sum(1 for r in picks.values() if r.get("backfilled")),
+              "live": sum(1 for r in picks.values() if not r.get("backfilled")),
+              "kalshiScanner": sum(1 for r in picks.values() if r["src"] == "kalshi_scanner"),
+              "polymarketScanner": sum(1 for r in picks.values() if r["src"] == "polymarket_scanner"),
+              "mapped": sum(1 for r in picks.values() if r.get("mapped")),
+              "trainingOnly": sum(1 for r in picks.values() if not r.get("mapped")),
+              "trainingOnlySettled": sum(1 for r in picks.values() if not r.get("mapped") and r.get("result")),
+              "settled": sum(1 for r in picks.values() if r.get("result"))}
+    fills = [t for t in trades if t.get("filled")]
+    settled = [t for t in fills if t.get("result")]
+    out = {
+        "generatedPt": pt_str(now), "generatedTs": now, "stake": PAPER_STAKE,
+        "trial": trial_summary(trades, trial, now) if trial else None,
+        "book": {"attempts": len(trades), "fills": len(fills), "misses": len(trades) - len(fills), "settled": len(settled),
+                 "w": sum(1 for t in settled if t["result"] == "W"), "l": sum(1 for t in settled if t["result"] == "L"),
+                 "pnl": round(sum(t["pnl"] for t in settled), 2), "open": len(fills) - len(settled)},
+        "trades": sorted(trades, key=lambda t: -t["ts"])[:400],
+        "bySource": group(trades, lambda t: t["srcs"]),
+        "byCapper": group(trades, lambda t: t.get("cappers") or ["(none)"])[:60],
+        "bySport": group(trades, lambda t: [t.get("league") or "?"]),
+        "byVersion": group(trades, lambda t: [f"v{t['version']}"]),
+        "config": cfg, "versions": log.get("versions", [])[-40:][::-1], "runs": log.get("runs", [])[-48:][::-1],
+        "cappers": {"updatedPt": cap.get("updated_pt"), "prior": cap.get("prior_pct"), "counts": cap.get("counts"),
+                    "board": cap.get("board", [])[:300]},
+        "counts": counts, "seed": seed, "status": st,
+        "controls": {"mode": "PAPER ONLY", "liveTrading": "Locked: waiting for Noel's approval", "kalshiKey": "Not on this bot (by design)",
+                     "orderPlacement": "None. No order code is wired in.", "paperStake": PAPER_STAKE,
+                     "schedule": {"collector": "every 10 min", "grader": "hourly at :20", "learner": "hourly at :40"}},
+    }
+    os.makedirs(DOCS, exist_ok=True)
+    save_json(os.path.join(DOCS, "data.json"), out, indent=None)
+    print("site data built")
+
+
+if __name__ == "__main__":
+    main()

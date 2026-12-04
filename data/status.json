@@ -1,0 +1,15 @@
+{
+ "grader": {
+  "lastRun": "Dec 3, 2026, 10:30 PM PT",
+  "ts": 1796365808,
+  "picksSettled": 8481,
+  "tradesSettled": 0,
+  "queried": 6672
+ },
+ "learner": {
+  "lastRun": "Dec 3, 2026, 10:32 PM PT",
+  "ts": 1796365924,
+  "version": 2,
+  "promoted": true
+ }
+}
