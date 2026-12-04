@@ -72,6 +72,79 @@
    },
    "promoted": "min_backers_2+max_hours_24",
    "note": "Promoted v2: min_backers_2+max_hours_24: poly_min_backers: 1 \u2192 2; max_hours_before: None \u2192 24 \u2014 unseen P&L $+29.66 vs $+6.05 (+$23.61), 195 trades, drawdown 24.9%"
+  },
+  {
+   "t_pt": "Dec 3, 2026, 10:36 PM PT",
+   "ts": 1796366199,
+   "version": 2,
+   "bar": "week-one loose",
+   "rows": 9860,
+   "settledMapped": 5963,
+   "trainingOnlySettled": 2692,
+   "candidates": 62,
+   "current": {
+    "train": {
+     "trade_count": 122,
+     "wins": 75,
+     "losses": 47,
+     "win_rate": 61.5,
+     "net_pnl": 55.34,
+     "max_drawdown_pct": 24.91,
+     "ending_equity": 155.34
+    },
+    "val": {
+     "trade_count": 73,
+     "wins": 46,
+     "losses": 27,
+     "win_rate": 63.0,
+     "net_pnl": 29.66,
+     "max_drawdown_pct": 18.9,
+     "ending_equity": 129.66
+    },
+    "overall": {
+     "trade_count": 195,
+     "wins": 121,
+     "losses": 74,
+     "win_rate": 62.1,
+     "net_pnl": 85.0,
+     "max_drawdown_pct": 24.91,
+     "ending_equity": 185.0
+    }
+   },
+   "best": {
+    "name": "min_cap_score_0.0+verdicts_STRONG+GOOD+LEAN",
+    "metrics": {
+     "train": {
+      "trade_count": 117,
+      "wins": 73,
+      "losses": 44,
+      "win_rate": 62.4,
+      "net_pnl": 62.18,
+      "max_drawdown_pct": 20.84,
+      "ending_equity": 162.18
+     },
+     "val": {
+      "trade_count": 73,
+      "wins": 48,
+      "losses": 25,
+      "win_rate": 65.8,
+      "net_pnl": 49.13,
+      "max_drawdown_pct": 14.76,
+      "ending_equity": 149.13
+     },
+     "overall": {
+      "trade_count": 190,
+      "wins": 121,
+      "losses": 69,
+      "win_rate": 63.7,
+      "net_pnl": 111.31,
+      "max_drawdown_pct": 20.84,
+      "ending_equity": 211.31
+     }
+    }
+   },
+   "promoted": null,
+   "note": "Kept v2: a version already changed within the last hour"
   }
  ],
  "versions": [
@@ -151,5 +224,5 @@
    }
   }
  ],
- "updated_pt": "Dec 3, 2026, 10:32 PM PT"
+ "updated_pt": "Dec 3, 2026, 10:36 PM PT"
 }

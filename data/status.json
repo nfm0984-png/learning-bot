@@ -7,10 +7,10 @@
   "queried": 26
  },
  "learner": {
-  "lastRun": "Dec 3, 2026, 10:32 PM PT",
-  "ts": 1796365924,
+  "lastRun": "Dec 3, 2026, 10:36 PM PT",
+  "ts": 1796366199,
   "version": 2,
-  "promoted": true
+  "promoted": false
  },
  "collector": {
   "lastRun": "Dec 3, 2026, 10:36 PM PT",
