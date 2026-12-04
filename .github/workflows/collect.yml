@@ -22,4 +22,4 @@ jobs:
       - name: Build site data
         run: python3 build_site.py
       - name: Commit
-        run: bash tools/commit.sh "chore: collect"
+        run: bash tools/commit.sh "chore - collect"
