@@ -11,5 +11,15 @@
   "ts": 1796365924,
   "version": 2,
   "promoted": true
+ },
+ "collector": {
+  "lastRun": "Dec 3, 2026, 10:36 PM PT",
+  "ts": 1796366160,
+  "ok": true,
+  "errors": [],
+  "newPicks": 0,
+  "asksFetched": 0,
+  "paperFills": 0,
+  "paperMisses": 0
  }
 }
