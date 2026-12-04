@@ -72,6 +72,76 @@
    "fee": 0.14,
    "cost": 3.92,
    "slip": 0.0
+  },
+  {
+   "key": "kalshi_scanner|KXCS2GAME-26DEC050100VITNIP-VIT|YES|2026-12-04",
+   "feed": "kalshi_scanner",
+   "ticker": "KXCS2GAME-26DEC050100VITNIP-VIT",
+   "side": "YES",
+   "srcs": [
+    "kalshi_scanner"
+   ],
+   "pickIds": [
+    "ks|2026-12-04|KXCS2GAME-26DEC050100VITNIP-VIT|YES"
+   ],
+   "version": 1,
+   "ts": 1796413274,
+   "tsPt": "Dec 4, 2026, 11:41 AM PT",
+   "startTs": 1796450400,
+   "game": "Counter-Strike: NIP vs Vitality",
+   "label": "YES \u00b7 Vitality",
+   "league": "CS2",
+   "kind": "moneyline",
+   "verdict": "GOOD",
+   "cappers": [],
+   "why": "Kalshi Scanner GOOD; 1 backer(s)",
+   "signalPrice": 0.8,
+   "maxPay": 0.85,
+   "limit": 0.82,
+   "ask": 0.8,
+   "filled": true,
+   "result": null,
+   "pnl": null,
+   "fillPrice": 0.8,
+   "contracts": 5,
+   "fee": 0.06,
+   "cost": 4.0,
+   "slip": 0.0
+  },
+  {
+   "key": "kalshi_scanner|KXSERIEAGAME-26DEC04BFCROM-ROM|YES|2026-12-04",
+   "feed": "kalshi_scanner",
+   "ticker": "KXSERIEAGAME-26DEC04BFCROM-ROM",
+   "side": "YES",
+   "srcs": [
+    "kalshi_scanner"
+   ],
+   "pickIds": [
+    "ks|2026-12-04|KXSERIEAGAME-26DEC04BFCROM-ROM|YES"
+   ],
+   "version": 1,
+   "ts": 1796413274,
+   "tsPt": "Dec 4, 2026, 11:41 AM PT",
+   "startTs": 1796413500,
+   "game": "Bologna vs AS Roma",
+   "label": "YES \u00b7 Roma",
+   "league": "SERIEA",
+   "kind": "moneyline",
+   "verdict": "STRONG",
+   "cappers": [],
+   "why": "Kalshi Scanner STRONG; 1 backer(s)",
+   "signalPrice": 0.51,
+   "maxPay": 0.53,
+   "limit": 0.53,
+   "ask": 0.51,
+   "filled": true,
+   "result": null,
+   "pnl": null,
+   "fillPrice": 0.51,
+   "contracts": 7,
+   "fee": 0.13,
+   "cost": 3.57,
+   "slip": 0.0
   }
  ],
  "stake": 4.0,
