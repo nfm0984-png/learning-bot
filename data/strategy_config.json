@@ -26,7 +26,39 @@
      "GOOD"
     ]
    },
-   "reason": "Seed rules: Kalshi Scanner STRONG+GOOD picks, skip picks led by a skip-list capper, 30\u201380\u00a2, moneylines/spreads/totals."
+   "reason": "Seed rules: Kalshi Scanner STRONG+GOOD picks, skip picks led by a skip-list capper, 30\u201380\u00a2, moneylines/spreads/totals.",
+   "metrics": {
+    "train": {
+     "trade_count": 17,
+     "wins": 9,
+     "losses": 8,
+     "win_rate": 52.9,
+     "net_pnl": -4.36,
+     "max_drawdown_pct": 17.13,
+     "ending_equity": 95.64
+    },
+    "val": {
+     "trade_count": 5,
+     "wins": 2,
+     "losses": 3,
+     "win_rate": 40.0,
+     "net_pnl": -7.24,
+     "max_drawdown_pct": 8.58,
+     "ending_equity": 92.76
+    },
+    "overall": {
+     "trade_count": 22,
+     "wins": 11,
+     "losses": 11,
+     "win_rate": 50.0,
+     "net_pnl": -11.6,
+     "max_drawdown_pct": 21.09,
+     "ending_equity": 88.4
+    }
+   },
+   "bar": "week-one loose",
+   "last_run_pt": "Dec 3, 2026, 10:46 PM PT",
+   "last_run_ts": 1796366785
   },
   "polymarket_scanner": {
    "feed": "polymarket_scanner",
@@ -53,7 +85,43 @@
     "poly_min_backers": 2
    },
    "reason": "min_backers_2+max_hours_24: poly_min_backers: 1 \u2192 2; max_hours_before: None \u2192 24 \u2014 unseen P&L $+29.66 vs $+6.05 (+$23.61), 195 trades, drawdown 24.9% [chosen before the feeds were split; carried over as the Polymarket Scanner feed's settings and re-tested on Polymarket rows only]",
-   "preSplit": true
+   "preSplit": true,
+   "metrics": {
+    "train": {
+     "trade_count": 114,
+     "wins": 71,
+     "losses": 43,
+     "win_rate": 62.3,
+     "net_pnl": 56.58,
+     "max_drawdown_pct": 26.13,
+     "ending_equity": 156.58
+    },
+    "val": {
+     "trade_count": 48,
+     "wins": 30,
+     "losses": 18,
+     "win_rate": 62.5,
+     "net_pnl": 14.41,
+     "max_drawdown_pct": 18.8,
+     "ending_equity": 114.41
+    },
+    "overall": {
+     "trade_count": 162,
+     "wins": 101,
+     "losses": 61,
+     "win_rate": 62.3,
+     "net_pnl": 70.99,
+     "max_drawdown_pct": 26.13,
+     "ending_equity": 170.99
+    }
+   },
+   "bar": "week-one loose",
+   "last_run_pt": "Dec 3, 2026, 10:46 PM PT",
+   "last_run_ts": 1796366785
   }
- }
+ },
+ "bar": "week-one loose",
+ "loose_bar_ends_pt": "Dec 10, 2026, 10:32 PM PT",
+ "last_run_pt": "Dec 3, 2026, 10:46 PM PT",
+ "last_run_ts": 1796366785
 }

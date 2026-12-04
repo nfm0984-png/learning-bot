@@ -1,5 +1,284 @@
 {
- "runs": [
+ "feeds": {
+  "kalshi_scanner": {
+   "versions": [
+    {
+     "feed": "kalshi_scanner",
+     "version": 1,
+     "t_pt": "Dec 3, 2026, 10:45 PM PT",
+     "ts": 1796366747,
+     "change": "seed rules",
+     "reason": "Seed rules: Kalshi Scanner STRONG+GOOD picks, skip picks led by a skip-list capper, 30\u201380\u00a2, moneylines/spreads/totals.",
+     "bar": "week-one loose",
+     "metrics": {
+      "train": {
+       "trade_count": 17,
+       "wins": 9,
+       "losses": 8,
+       "win_rate": 52.9,
+       "net_pnl": -4.36,
+       "max_drawdown_pct": 17.13,
+       "ending_equity": 95.64
+      },
+      "val": {
+       "trade_count": 5,
+       "wins": 2,
+       "losses": 3,
+       "win_rate": 40.0,
+       "net_pnl": -7.24,
+       "max_drawdown_pct": 8.58,
+       "ending_equity": 92.76
+      },
+      "overall": {
+       "trade_count": 22,
+       "wins": 11,
+       "losses": 11,
+       "win_rate": 50.0,
+       "net_pnl": -11.6,
+       "max_drawdown_pct": 21.09,
+       "ending_equity": 88.4
+      }
+     }
+    }
+   ],
+   "runs": [
+    {
+     "feed": "kalshi_scanner",
+     "t_pt": "Dec 3, 2026, 10:46 PM PT",
+     "ts": 1796366785,
+     "version": 1,
+     "bar": "week-one loose",
+     "rows": 49,
+     "settledMapped": 42,
+     "trainingOnlySettled": 0,
+     "candidates": 55,
+     "current": {
+      "train": {
+       "trade_count": 17,
+       "wins": 9,
+       "losses": 8,
+       "win_rate": 52.9,
+       "net_pnl": -4.36,
+       "max_drawdown_pct": 17.13,
+       "ending_equity": 95.64
+      },
+      "val": {
+       "trade_count": 5,
+       "wins": 2,
+       "losses": 3,
+       "win_rate": 40.0,
+       "net_pnl": -7.24,
+       "max_drawdown_pct": 8.58,
+       "ending_equity": 92.76
+      },
+      "overall": {
+       "trade_count": 22,
+       "wins": 11,
+       "losses": 11,
+       "win_rate": 50.0,
+       "net_pnl": -11.6,
+       "max_drawdown_pct": 21.09,
+       "ending_equity": 88.4
+      }
+     },
+     "best": {
+      "name": "stake_ratio_2.0+verdicts_STRONG",
+      "metrics": {
+       "train": {
+        "trade_count": 5,
+        "wins": 3,
+        "losses": 2,
+        "win_rate": 60.0,
+        "net_pnl": 1.36,
+        "max_drawdown_pct": 3.88,
+        "ending_equity": 101.36
+       },
+       "val": {
+        "trade_count": 2,
+        "wins": 2,
+        "losses": 0,
+        "win_rate": 100.0,
+        "net_pnl": 4.35,
+        "max_drawdown_pct": 0.0,
+        "ending_equity": 104.35
+       },
+       "overall": {
+        "trade_count": 7,
+        "wins": 5,
+        "losses": 2,
+        "win_rate": 71.4,
+        "net_pnl": 5.71,
+        "max_drawdown_pct": 3.88,
+        "ending_equity": 105.71
+       }
+      }
+     },
+     "promoted": null,
+     "note": "Kept v1: best candidate stake_ratio_2.0+verdicts_STRONG: only 7 trades (need 15)"
+    }
+   ]
+  },
+  "polymarket_scanner": {
+   "versions": [
+    {
+     "version": 1,
+     "t_pt": "Dec 3, 2026, 10:32 PM PT",
+     "ts": 1796365924,
+     "change": "seed rules",
+     "reason": "Seed rules: Kalshi Scanner STRONG+GOOD, Polymarket Scanner Golden picks, skip picks led by a skip-list capper, 30\u201380\u00a2, moneylines/spreads/totals.",
+     "bar": "week-one loose",
+     "metrics": {
+      "train": {
+       "trade_count": 195,
+       "wins": 100,
+       "losses": 95,
+       "win_rate": 51.3,
+       "net_pnl": -53.46,
+       "max_drawdown_pct": 87.85,
+       "ending_equity": 46.54
+      },
+      "val": {
+       "trade_count": 95,
+       "wins": 56,
+       "losses": 39,
+       "win_rate": 58.9,
+       "net_pnl": 6.05,
+       "max_drawdown_pct": 26.7,
+       "ending_equity": 106.05
+      },
+      "overall": {
+       "trade_count": 290,
+       "wins": 156,
+       "losses": 134,
+       "win_rate": 53.8,
+       "net_pnl": -47.41,
+       "max_drawdown_pct": 87.85,
+       "ending_equity": 52.59
+      }
+     },
+     "feed": "polymarket_scanner",
+     "preSplit": true
+    },
+    {
+     "version": 2,
+     "t_pt": "Dec 3, 2026, 10:32 PM PT",
+     "ts": 1796365924,
+     "change": "poly_min_backers: 1 \u2192 2; max_hours_before: None \u2192 24",
+     "candidate": "min_backers_2+max_hours_24",
+     "reason": "unseen P&L $+29.66 vs $+6.05 (+$23.61), 195 trades, drawdown 24.9%",
+     "bar": "week-one loose",
+     "metrics": {
+      "train": {
+       "trade_count": 122,
+       "wins": 75,
+       "losses": 47,
+       "win_rate": 61.5,
+       "net_pnl": 55.34,
+       "max_drawdown_pct": 24.91,
+       "ending_equity": 155.34
+      },
+      "val": {
+       "trade_count": 73,
+       "wins": 46,
+       "losses": 27,
+       "win_rate": 63.0,
+       "net_pnl": 29.66,
+       "max_drawdown_pct": 18.9,
+       "ending_equity": 129.66
+      },
+      "overall": {
+       "trade_count": 195,
+       "wins": 121,
+       "losses": 74,
+       "win_rate": 62.1,
+       "net_pnl": 85.0,
+       "max_drawdown_pct": 24.91,
+       "ending_equity": 185.0
+      }
+     },
+     "feed": "polymarket_scanner",
+     "preSplit": true
+    }
+   ],
+   "runs": [
+    {
+     "feed": "polymarket_scanner",
+     "t_pt": "Dec 3, 2026, 10:46 PM PT",
+     "ts": 1796366785,
+     "version": 2,
+     "bar": "week-one loose",
+     "rows": 9829,
+     "settledMapped": 5921,
+     "trainingOnlySettled": 2700,
+     "candidates": 45,
+     "current": {
+      "train": {
+       "trade_count": 114,
+       "wins": 71,
+       "losses": 43,
+       "win_rate": 62.3,
+       "net_pnl": 56.58,
+       "max_drawdown_pct": 26.13,
+       "ending_equity": 156.58
+      },
+      "val": {
+       "trade_count": 48,
+       "wins": 30,
+       "losses": 18,
+       "win_rate": 62.5,
+       "net_pnl": 14.41,
+       "max_drawdown_pct": 18.8,
+       "ending_equity": 114.41
+      },
+      "overall": {
+       "trade_count": 162,
+       "wins": 101,
+       "losses": 61,
+       "win_rate": 62.3,
+       "net_pnl": 70.99,
+       "max_drawdown_pct": 26.13,
+       "ending_equity": 170.99
+      }
+     },
+     "best": {
+      "name": "min_price_40+max_hours_6",
+      "metrics": {
+       "train": {
+        "trade_count": 41,
+        "wins": 28,
+        "losses": 13,
+        "win_rate": 68.3,
+        "net_pnl": 28.37,
+        "max_drawdown_pct": 14.14,
+        "ending_equity": 128.37
+       },
+       "val": {
+        "trade_count": 28,
+        "wins": 20,
+        "losses": 8,
+        "win_rate": 71.4,
+        "net_pnl": 24.06,
+        "max_drawdown_pct": 8.69,
+        "ending_equity": 124.06
+       },
+       "overall": {
+        "trade_count": 69,
+        "wins": 48,
+        "losses": 21,
+        "win_rate": 69.6,
+        "net_pnl": 52.43,
+        "max_drawdown_pct": 14.14,
+        "ending_equity": 152.43
+       }
+      }
+     },
+     "promoted": null,
+     "note": "Kept v2: a version already changed within the last hour"
+    }
+   ]
+  }
+ },
+ "preSplitRuns": [
   {
    "t_pt": "Dec 3, 2026, 10:32 PM PT",
    "ts": 1796365924,
@@ -220,82 +499,5 @@
    "note": "Kept v2: a version already changed within the last hour"
   }
  ],
- "versions": [
-  {
-   "version": 1,
-   "t_pt": "Dec 3, 2026, 10:32 PM PT",
-   "ts": 1796365924,
-   "change": "seed rules",
-   "reason": "Seed rules: Kalshi Scanner STRONG+GOOD, Polymarket Scanner Golden picks, skip picks led by a skip-list capper, 30\u201380\u00a2, moneylines/spreads/totals.",
-   "bar": "week-one loose",
-   "metrics": {
-    "train": {
-     "trade_count": 195,
-     "wins": 100,
-     "losses": 95,
-     "win_rate": 51.3,
-     "net_pnl": -53.46,
-     "max_drawdown_pct": 87.85,
-     "ending_equity": 46.54
-    },
-    "val": {
-     "trade_count": 95,
-     "wins": 56,
-     "losses": 39,
-     "win_rate": 58.9,
-     "net_pnl": 6.05,
-     "max_drawdown_pct": 26.7,
-     "ending_equity": 106.05
-    },
-    "overall": {
-     "trade_count": 290,
-     "wins": 156,
-     "losses": 134,
-     "win_rate": 53.8,
-     "net_pnl": -47.41,
-     "max_drawdown_pct": 87.85,
-     "ending_equity": 52.59
-    }
-   }
-  },
-  {
-   "version": 2,
-   "t_pt": "Dec 3, 2026, 10:32 PM PT",
-   "ts": 1796365924,
-   "change": "poly_min_backers: 1 \u2192 2; max_hours_before: None \u2192 24",
-   "candidate": "min_backers_2+max_hours_24",
-   "reason": "unseen P&L $+29.66 vs $+6.05 (+$23.61), 195 trades, drawdown 24.9%",
-   "bar": "week-one loose",
-   "metrics": {
-    "train": {
-     "trade_count": 122,
-     "wins": 75,
-     "losses": 47,
-     "win_rate": 61.5,
-     "net_pnl": 55.34,
-     "max_drawdown_pct": 24.91,
-     "ending_equity": 155.34
-    },
-    "val": {
-     "trade_count": 73,
-     "wins": 46,
-     "losses": 27,
-     "win_rate": 63.0,
-     "net_pnl": 29.66,
-     "max_drawdown_pct": 18.9,
-     "ending_equity": 129.66
-    },
-    "overall": {
-     "trade_count": 195,
-     "wins": 121,
-     "losses": 74,
-     "win_rate": 62.1,
-     "net_pnl": 85.0,
-     "max_drawdown_pct": 24.91,
-     "ending_equity": 185.0
-    }
-   }
-  }
- ],
- "updated_pt": "Dec 3, 2026, 10:38 PM PT"
+ "updated_pt": "Dec 3, 2026, 10:46 PM PT"
 }
