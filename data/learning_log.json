@@ -189,6 +189,80 @@
      },
      "promoted": null,
      "note": "Kept v1: best candidate stake_ratio_2.0+verdicts_STRONG: only 7 trades (need 15)"
+    },
+    {
+     "feed": "kalshi_scanner",
+     "t_pt": "Dec 4, 2026, 1:49 AM PT",
+     "ts": 1796377741,
+     "version": 1,
+     "bar": "week-one loose",
+     "rows": 49,
+     "settledMapped": 44,
+     "trainingOnlySettled": 0,
+     "candidates": 55,
+     "current": {
+      "train": {
+       "trade_count": 17,
+       "wins": 9,
+       "losses": 8,
+       "win_rate": 52.9,
+       "net_pnl": -4.36,
+       "max_drawdown_pct": 17.13,
+       "ending_equity": 95.64
+      },
+      "val": {
+       "trade_count": 5,
+       "wins": 2,
+       "losses": 3,
+       "win_rate": 40.0,
+       "net_pnl": -7.24,
+       "max_drawdown_pct": 8.58,
+       "ending_equity": 92.76
+      },
+      "overall": {
+       "trade_count": 22,
+       "wins": 11,
+       "losses": 11,
+       "win_rate": 50.0,
+       "net_pnl": -11.6,
+       "max_drawdown_pct": 21.09,
+       "ending_equity": 88.4
+      }
+     },
+     "best": {
+      "name": "stake_ratio_2.0+verdicts_STRONG",
+      "metrics": {
+       "train": {
+        "trade_count": 5,
+        "wins": 3,
+        "losses": 2,
+        "win_rate": 60.0,
+        "net_pnl": 1.36,
+        "max_drawdown_pct": 3.88,
+        "ending_equity": 101.36
+       },
+       "val": {
+        "trade_count": 2,
+        "wins": 2,
+        "losses": 0,
+        "win_rate": 100.0,
+        "net_pnl": 4.35,
+        "max_drawdown_pct": 0.0,
+        "ending_equity": 104.35
+       },
+       "overall": {
+        "trade_count": 7,
+        "wins": 5,
+        "losses": 2,
+        "win_rate": 71.4,
+        "net_pnl": 5.71,
+        "max_drawdown_pct": 3.88,
+        "ending_equity": 105.71
+       }
+      }
+     },
+     "promoted": null,
+     "note": "Kept v1: best candidate stake_ratio_2.0+verdicts_STRONG: only 7 trades (need 15)"
     }
    ]
   },
@@ -309,6 +383,45 @@
        "net_pnl": 52.43,
        "max_drawdown_pct": 14.14,
        "ending_equity": 152.43
+      }
+     }
+    },
+    {
+     "feed": "polymarket_scanner",
+     "version": 4,
+     "t_pt": "Dec 4, 2026, 1:49 AM PT",
+     "ts": 1796377741,
+     "change": "max_price: 0.8 \u2192 0.85; kinds: ['moneyline', 'spread', 'total'] \u2192 ['moneyline', 'spread']",
+     "candidate": "kinds_moneyline+spread+max_price_85",
+     "reason": "unseen P&L $+27.77 vs $+24.06 (+$3.71), 64 trades, drawdown 16.3%",
+     "bar": "week-one loose",
+     "metrics": {
+      "train": {
+       "trade_count": 38,
+       "wins": 26,
+       "losses": 12,
+       "win_rate": 68.4,
+       "net_pnl": 19.06,
+       "max_drawdown_pct": 16.26,
+       "ending_equity": 119.06
+      },
+      "val": {
+       "trade_count": 26,
+       "wins": 20,
+       "losses": 6,
+       "win_rate": 76.9,
+       "net_pnl": 27.77,
+       "max_drawdown_pct": 7.61,
+       "ending_equity": 127.77
+      },
+      "overall": {
+       "trade_count": 64,
+       "wins": 46,
+       "losses": 18,
+       "win_rate": 71.9,
+       "net_pnl": 46.83,
+       "max_drawdown_pct": 16.26,
+       "ending_equity": 146.83
       }
      }
     }
@@ -461,6 +574,80 @@
      },
      "promoted": "min_price_40+max_hours_6",
      "note": "Promoted v3: min_price_40+max_hours_6: min_price: 0.3 \u2192 0.4; max_hours_before: 24 \u2192 6 \u2014 unseen P&L $+24.06 vs $+14.41 (+$9.65), 69 trades, drawdown 14.1%"
+    },
+    {
+     "feed": "polymarket_scanner",
+     "t_pt": "Dec 4, 2026, 1:49 AM PT",
+     "ts": 1796377741,
+     "version": 4,
+     "bar": "week-one loose",
+     "rows": 9806,
+     "settledMapped": 5904,
+     "trainingOnlySettled": 2710,
+     "candidates": 36,
+     "current": {
+      "train": {
+       "trade_count": 41,
+       "wins": 28,
+       "losses": 13,
+       "win_rate": 68.3,
+       "net_pnl": 28.37,
+       "max_drawdown_pct": 14.14,
+       "ending_equity": 128.37
+      },
+      "val": {
+       "trade_count": 28,
+       "wins": 20,
+       "losses": 8,
+       "win_rate": 71.4,
+       "net_pnl": 24.06,
+       "max_drawdown_pct": 8.69,
+       "ending_equity": 124.06
+      },
+      "overall": {
+       "trade_count": 69,
+       "wins": 48,
+       "losses": 21,
+       "win_rate": 69.6,
+       "net_pnl": 52.43,
+       "max_drawdown_pct": 14.14,
+       "ending_equity": 152.43
+      }
+     },
+     "best": {
+      "name": "kinds_moneyline+spread+max_price_85",
+      "metrics": {
+       "train": {
+        "trade_count": 38,
+        "wins": 26,
+        "losses": 12,
+        "win_rate": 68.4,
+        "net_pnl": 19.06,
+        "max_drawdown_pct": 16.26,
+        "ending_equity": 119.06
+       },
+       "val": {
+        "trade_count": 26,
+        "wins": 20,
+        "losses": 6,
+        "win_rate": 76.9,
+        "net_pnl": 27.77,
+        "max_drawdown_pct": 7.61,
+        "ending_equity": 127.77
+       },
+       "overall": {
+        "trade_count": 64,
+        "wins": 46,
+        "losses": 18,
+        "win_rate": 71.9,
+        "net_pnl": 46.83,
+        "max_drawdown_pct": 16.26,
+        "ending_equity": 146.83
+       }
+      }
+     },
+     "promoted": "kinds_moneyline+spread+max_price_85",
+     "note": "Promoted v4: kinds_moneyline+spread+max_price_85: max_price: 0.8 \u2192 0.85; kinds: ['moneyline', 'spread', 'total'] \u2192 ['moneyline', 'spread'] \u2014 unseen P&L $+27.77 vs $+24.06 (+$3.71), 64 trades, drawdown 16.3%"
     }
    ]
   }
@@ -686,5 +873,5 @@
    "note": "Kept v2: a version already changed within the last hour"
   }
  ],
- "updated_pt": "Dec 4, 2026, 12:08 AM PT"
+ "updated_pt": "Dec 4, 2026, 1:49 AM PT"
 }

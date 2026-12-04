@@ -57,22 +57,21 @@
     }
    },
    "bar": "week-one loose",
-   "last_run_pt": "Dec 4, 2026, 12:08 AM PT",
-   "last_run_ts": 1796371694
+   "last_run_pt": "Dec 4, 2026, 1:49 AM PT",
+   "last_run_ts": 1796377741
   },
   "polymarket_scanner": {
    "feed": "polymarket_scanner",
-   "version": 3,
+   "version": 4,
    "created_ts": 1796365924,
-   "updated_ts": 1796371694,
-   "updated_at_pt": "Dec 4, 2026, 12:08 AM PT",
+   "updated_ts": 1796377741,
+   "updated_at_pt": "Dec 4, 2026, 1:49 AM PT",
    "params": {
     "min_price": 0.4,
-    "max_price": 0.8,
+    "max_price": 0.85,
     "kinds": [
      "moneyline",
-     "spread",
-     "total"
+     "spread"
     ],
     "min_cap_score": null,
     "require_copy_backer": false,
@@ -84,44 +83,44 @@
     "poly_slate_only": false,
     "poly_min_backers": 2
    },
-   "reason": "min_price_40+max_hours_6: min_price: 0.3 \u2192 0.4; max_hours_before: 24 \u2192 6 \u2014 unseen P&L $+24.06 vs $+14.41 (+$9.65), 69 trades, drawdown 14.1%",
+   "reason": "kinds_moneyline+spread+max_price_85: max_price: 0.8 \u2192 0.85; kinds: ['moneyline', 'spread', 'total'] \u2192 ['moneyline', 'spread'] \u2014 unseen P&L $+27.77 vs $+24.06 (+$3.71), 64 trades, drawdown 16.3%",
    "preSplit": true,
    "metrics": {
     "train": {
-     "trade_count": 41,
-     "wins": 28,
-     "losses": 13,
-     "win_rate": 68.3,
-     "net_pnl": 28.37,
-     "max_drawdown_pct": 14.14,
-     "ending_equity": 128.37
+     "trade_count": 38,
+     "wins": 26,
+     "losses": 12,
+     "win_rate": 68.4,
+     "net_pnl": 19.06,
+     "max_drawdown_pct": 16.26,
+     "ending_equity": 119.06
     },
     "val": {
-     "trade_count": 28,
+     "trade_count": 26,
      "wins": 20,
-     "losses": 8,
-     "win_rate": 71.4,
-     "net_pnl": 24.06,
-     "max_drawdown_pct": 8.69,
-     "ending_equity": 124.06
+     "losses": 6,
+     "win_rate": 76.9,
+     "net_pnl": 27.77,
+     "max_drawdown_pct": 7.61,
+     "ending_equity": 127.77
     },
     "overall": {
-     "trade_count": 69,
-     "wins": 48,
-     "losses": 21,
-     "win_rate": 69.6,
-     "net_pnl": 52.43,
-     "max_drawdown_pct": 14.14,
-     "ending_equity": 152.43
+     "trade_count": 64,
+     "wins": 46,
+     "losses": 18,
+     "win_rate": 71.9,
+     "net_pnl": 46.83,
+     "max_drawdown_pct": 16.26,
+     "ending_equity": 146.83
     }
    },
    "bar": "week-one loose",
-   "last_run_pt": "Dec 4, 2026, 12:08 AM PT",
-   "last_run_ts": 1796371694
+   "last_run_pt": "Dec 4, 2026, 1:49 AM PT",
+   "last_run_ts": 1796377741
   }
  },
  "bar": "week-one loose",
  "loose_bar_ends_pt": "Dec 10, 2026, 10:32 PM PT",
- "last_run_pt": "Dec 4, 2026, 12:08 AM PT",
- "last_run_ts": 1796371694
+ "last_run_pt": "Dec 4, 2026, 1:49 AM PT",
+ "last_run_ts": 1796377741
 }
