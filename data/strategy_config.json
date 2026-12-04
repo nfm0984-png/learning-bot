@@ -29,7 +29,39 @@
     ],
     "kalshi_min_agree": 0
    },
-   "reason": "Fresh start v1 defaults (Dec 4, 8:15 AM PT): Kalshi Scanner STRONG+GOOD picks, 30\u201380\u00a2, moneylines/spreads/totals. Learns only from Kalshi Scanner picks screened from 8:15 AM PT on."
+   "reason": "Fresh start v1 defaults (Dec 4, 8:15 AM PT): Kalshi Scanner STRONG+GOOD picks, 30\u201380\u00a2, moneylines/spreads/totals. Learns only from Kalshi Scanner picks screened from 8:15 AM PT on.",
+   "metrics": {
+    "train": {
+     "trade_count": 0,
+     "wins": 0,
+     "losses": 0,
+     "win_rate": null,
+     "net_pnl": 0.0,
+     "max_drawdown_pct": 0.0,
+     "ending_equity": 100.0
+    },
+    "val": {
+     "trade_count": 0,
+     "wins": 0,
+     "losses": 0,
+     "win_rate": null,
+     "net_pnl": 0.0,
+     "max_drawdown_pct": 0.0,
+     "ending_equity": 100.0
+    },
+    "overall": {
+     "trade_count": 0,
+     "wins": 0,
+     "losses": 0,
+     "win_rate": null,
+     "net_pnl": 0.0,
+     "max_drawdown_pct": 0.0,
+     "ending_equity": 100.0
+    }
+   },
+   "bar": "week-one loose",
+   "last_run_pt": "Dec 4, 2026, 8:31 AM PT",
+   "last_run_ts": 1796401900
   },
   "polymarket_scanner": {
    "feed": "polymarket_scanner",
@@ -55,7 +87,43 @@
     "poly_slate_only": false,
     "poly_min_backers": 1
    },
-   "reason": "Fresh start v1 defaults (Dec 4, 8:15 AM PT): Polymarket Scanner Golden picks, skip picks led by a skip-list capper, 30\u201380\u00a2, moneylines/spreads/totals. Learns only from Polymarket Scanner picks screened from 8:15 AM PT on."
+   "reason": "Fresh start v1 defaults (Dec 4, 8:15 AM PT): Polymarket Scanner Golden picks, skip picks led by a skip-list capper, 30\u201380\u00a2, moneylines/spreads/totals. Learns only from Polymarket Scanner picks screened from 8:15 AM PT on.",
+   "metrics": {
+    "train": {
+     "trade_count": 0,
+     "wins": 0,
+     "losses": 0,
+     "win_rate": null,
+     "net_pnl": 0.0,
+     "max_drawdown_pct": 0.0,
+     "ending_equity": 100.0
+    },
+    "val": {
+     "trade_count": 0,
+     "wins": 0,
+     "losses": 0,
+     "win_rate": null,
+     "net_pnl": 0.0,
+     "max_drawdown_pct": 0.0,
+     "ending_equity": 100.0
+    },
+    "overall": {
+     "trade_count": 0,
+     "wins": 0,
+     "losses": 0,
+     "win_rate": null,
+     "net_pnl": 0.0,
+     "max_drawdown_pct": 0.0,
+     "ending_equity": 100.0
+    }
+   },
+   "bar": "week-one loose",
+   "last_run_pt": "Dec 4, 2026, 8:31 AM PT",
+   "last_run_ts": 1796401900
   }
- }
+ },
+ "bar": "week-one loose",
+ "loose_bar_ends_pt": "Dec 11, 2026, 8:15 AM PT",
+ "last_run_pt": "Dec 4, 2026, 8:31 AM PT",
+ "last_run_ts": 1796401900
 }

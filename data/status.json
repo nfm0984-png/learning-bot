@@ -20,5 +20,17 @@
   "picksSettled": 2,
   "tradesSettled": 0,
   "queried": 14
+ },
+ "learner": {
+  "lastRun": "Dec 4, 2026, 8:31 AM PT",
+  "ts": 1796401900,
+  "versions": {
+   "kalshi_scanner": 1,
+   "polymarket_scanner": 1
+  },
+  "promoted": {
+   "kalshi_scanner": false,
+   "polymarket_scanner": false
+  }
  }
 }

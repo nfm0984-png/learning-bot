@@ -3,12 +3,241 @@
  "fresh_start_pt": "Dec 4, 2026, 8:15 AM PT",
  "feeds": {
   "kalshi_scanner": {
-   "versions": [],
-   "runs": []
+   "versions": [
+    {
+     "feed": "kalshi_scanner",
+     "version": 1,
+     "t_pt": "Dec 4, 2026, 8:15 AM PT",
+     "ts": 1796400900,
+     "change": "seed rules",
+     "reason": "Fresh start v1 defaults (Dec 4, 8:15 AM PT): Kalshi Scanner STRONG+GOOD picks, 30\u201380\u00a2, moneylines/spreads/totals. Learns only from Kalshi Scanner picks screened from 8:15 AM PT on.",
+     "bar": "week-one loose",
+     "metrics": {
+      "train": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      },
+      "val": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      },
+      "overall": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      }
+     }
+    }
+   ],
+   "runs": [
+    {
+     "feed": "kalshi_scanner",
+     "t_pt": "Dec 4, 2026, 8:31 AM PT",
+     "ts": 1796401900,
+     "version": 1,
+     "bar": "week-one loose",
+     "rows": 0,
+     "settledMapped": 0,
+     "trainingOnlySettled": 0,
+     "candidates": 30,
+     "current": {
+      "train": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      },
+      "val": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      },
+      "overall": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      }
+     },
+     "best": {
+      "name": "verdicts_STRONG",
+      "metrics": {
+       "train": {
+        "trade_count": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate": null,
+        "net_pnl": 0.0,
+        "max_drawdown_pct": 0.0,
+        "ending_equity": 100.0
+       },
+       "val": {
+        "trade_count": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate": null,
+        "net_pnl": 0.0,
+        "max_drawdown_pct": 0.0,
+        "ending_equity": 100.0
+       },
+       "overall": {
+        "trade_count": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate": null,
+        "net_pnl": 0.0,
+        "max_drawdown_pct": 0.0,
+        "ending_equity": 100.0
+       }
+      }
+     },
+     "promoted": null,
+     "note": "Kept v1: best candidate verdicts_STRONG: only 0 trades (need 15)"
+    }
+   ]
   },
   "polymarket_scanner": {
-   "versions": [],
-   "runs": []
+   "versions": [
+    {
+     "feed": "polymarket_scanner",
+     "version": 1,
+     "t_pt": "Dec 4, 2026, 8:15 AM PT",
+     "ts": 1796400900,
+     "change": "seed rules",
+     "reason": "Fresh start v1 defaults (Dec 4, 8:15 AM PT): Polymarket Scanner Golden picks, skip picks led by a skip-list capper, 30\u201380\u00a2, moneylines/spreads/totals. Learns only from Polymarket Scanner picks screened from 8:15 AM PT on.",
+     "bar": "week-one loose",
+     "metrics": {
+      "train": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      },
+      "val": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      },
+      "overall": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      }
+     }
+    }
+   ],
+   "runs": [
+    {
+     "feed": "polymarket_scanner",
+     "t_pt": "Dec 4, 2026, 8:31 AM PT",
+     "ts": 1796401900,
+     "version": 1,
+     "bar": "week-one loose",
+     "rows": 47,
+     "settledMapped": 2,
+     "trainingOnlySettled": 0,
+     "candidates": 30,
+     "current": {
+      "train": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      },
+      "val": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      },
+      "overall": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      }
+     },
+     "best": {
+      "name": "golden_toggle",
+      "metrics": {
+       "train": {
+        "trade_count": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate": null,
+        "net_pnl": 0.0,
+        "max_drawdown_pct": 0.0,
+        "ending_equity": 100.0
+       },
+       "val": {
+        "trade_count": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate": null,
+        "net_pnl": 0.0,
+        "max_drawdown_pct": 0.0,
+        "ending_equity": 100.0
+       },
+       "overall": {
+        "trade_count": 0,
+        "wins": 0,
+        "losses": 0,
+        "win_rate": null,
+        "net_pnl": 0.0,
+        "max_drawdown_pct": 0.0,
+        "ending_equity": 100.0
+       }
+      }
+     },
+     "promoted": null,
+     "note": "Kept v1: best candidate golden_toggle: only 0 trades (need 15)"
+    }
+   ]
   }
- }
+ },
+ "updated_pt": "Dec 4, 2026, 8:31 AM PT"
 }
