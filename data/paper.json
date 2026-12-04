@@ -142,6 +142,41 @@
    "fee": 0.13,
    "cost": 3.57,
    "slip": 0.0
+  },
+  {
+   "key": "kalshi_scanner|KXNBASPREAD-26DEC04PHIATL-ATL2|NO|2026-12-04",
+   "feed": "kalshi_scanner",
+   "ticker": "KXNBASPREAD-26DEC04PHIATL-ATL2",
+   "side": "NO",
+   "srcs": [
+    "kalshi_scanner"
+   ],
+   "pickIds": [
+    "ks|2026-12-04|KXNBASPREAD-26DEC04PHIATL-ATL2|NO"
+   ],
+   "version": 1,
+   "ts": 1796422114,
+   "tsPt": "Dec 4, 2026, 2:08 PM PT",
+   "startTs": 1796428800,
+   "game": "Atlanta Hawks vs Philadelphia 76ers",
+   "label": "NO \u00b7 Atlanta wins by over 1.5 points",
+   "league": "NBA",
+   "kind": "spread",
+   "verdict": "GOOD",
+   "cappers": [],
+   "why": "Kalshi Scanner GOOD; 1 backer(s)",
+   "signalPrice": 0.54,
+   "maxPay": 0.6,
+   "limit": 0.56,
+   "ask": 0.54,
+   "filled": true,
+   "result": null,
+   "pnl": null,
+   "fillPrice": 0.54,
+   "contracts": 7,
+   "fee": 0.13,
+   "cost": 3.78,
+   "slip": 0.0
   }
  ],
  "stake": 4.0,
