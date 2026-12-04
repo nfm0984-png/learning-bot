@@ -179,6 +179,41 @@
    "fee": 0.13,
    "cost": 3.78,
    "slip": 0.0
+  },
+  {
+   "key": "kalshi_scanner|KXCS2GAME-26DEC050100LGCNEMI-LGC|YES|2026-12-04",
+   "feed": "kalshi_scanner",
+   "ticker": "KXCS2GAME-26DEC050100LGCNEMI-LGC",
+   "side": "YES",
+   "srcs": [
+    "kalshi_scanner"
+   ],
+   "pickIds": [
+    "ks|2026-12-04|KXCS2GAME-26DEC050100LGCNEMI-LGC|YES"
+   ],
+   "version": 1,
+   "ts": 1796428110,
+   "tsPt": "Dec 4, 2026, 3:48 PM PT",
+   "startTs": 1796450400,
+   "game": "Counter-Strike: Nemiga vs Legacy",
+   "label": "YES \u00b7 Legacy",
+   "league": "CS2",
+   "kind": "moneyline",
+   "verdict": "GOOD",
+   "cappers": [],
+   "why": "Kalshi Scanner GOOD; 1 backer(s)",
+   "signalPrice": 0.42,
+   "maxPay": 0.48,
+   "limit": 0.44,
+   "ask": 0.42,
+   "filled": true,
+   "result": null,
+   "pnl": null,
+   "fillPrice": 0.42,
+   "contracts": 9,
+   "fee": 0.16,
+   "cost": 3.78,
+   "slip": 0.0
   }
  ],
  "stake": 4.0,

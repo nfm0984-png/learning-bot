@@ -1,7 +1,7 @@
 {
  "source": "learning-bot",
- "generatedPt": "Dec 4, 2026, 3:15 PM PT",
- "generatedTs": 1796426140,
+ "generatedPt": "Dec 4, 2026, 3:48 PM PT",
+ "generatedTs": 1796428111,
  "freshStartTs": 1796400900,
  "freshStartPt": "Dec 4, 2026, 8:15 AM PT",
  "unit": "$4 paper per passed pick",
@@ -15,8 +15,8 @@
  "feeds": {
   "kalshi_scanner": {
    "label": "Kalshi Scanner",
-   "screened": 5,
-   "passed": 4,
+   "screened": 6,
+   "passed": 5,
    "skipped": 1,
    "topSkip": {
     "reason": "verdict LEAN not in STRONG+GOOD",
@@ -24,21 +24,21 @@
    },
    "w": 0,
    "l": 1,
-   "open": 3,
+   "open": 4,
    "pnl": -3.7,
-   "fills": 4,
+   "fills": 5,
    "misses": 0,
    "winRate": 0.0,
    "version": 1
   },
   "polymarket_scanner": {
    "label": "Polymarket Scanner",
-   "screened": 139,
+   "screened": 155,
    "passed": 1,
-   "skipped": 138,
+   "skipped": 154,
    "topSkip": {
     "reason": "no Kalshi market (training only)",
-    "n": 105
+    "n": 121
    },
    "w": 0,
    "l": 0,
@@ -53,9 +53,9 @@
  "combined": {
   "w": 0,
   "l": 1,
-  "open": 4,
+  "open": 5,
   "pnl": -3.7,
-  "fills": 5,
+  "fills": 6,
   "misses": 0
  }
 }
