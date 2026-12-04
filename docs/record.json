@@ -1,7 +1,7 @@
 {
  "source": "learning-bot",
- "generatedPt": "Dec 4, 2026, 8:41 AM PT",
- "generatedTs": 1796402496,
+ "generatedPt": "Dec 4, 2026, 9:37 AM PT",
+ "generatedTs": 1796405826,
  "freshStartTs": 1796400900,
  "freshStartPt": "Dec 4, 2026, 8:15 AM PT",
  "unit": "$4 paper per passed pick",
@@ -30,9 +30,9 @@
   },
   "polymarket_scanner": {
    "label": "Polymarket Scanner",
-   "screened": 47,
+   "screened": 51,
    "passed": 1,
-   "skipped": 46,
+   "skipped": 50,
    "topSkip": {
     "reason": "not Golden",
     "n": 20
