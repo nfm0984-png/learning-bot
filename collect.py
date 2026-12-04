@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from lib import (RAW_PRECISION, RAW_WHALE, SLIP_LIMIT, PAPER_STAKE, TRIAL_HOURS, load_picks, save_picks,
                  load_json, save_json, path, http_json, fetch_markets, side_ask, now_ts, pt_str, pt_day,
-                 contracts_for, kalshi_fee, DEFAULT_PARAMS)
+                 contracts_for, kalshi_fee, load_feed_cfgs, load_paper, FEED_DEFAULTS, FEEDS, FEED_LABEL, KALSHI_FEED, POLY_FEED)
 from feeds import whale_row, precision_slate_row, precision_rec_row
 import learn
 
@@ -82,45 +82,43 @@ def main():
         trial = {"startTs": now, "startPt": pt_str(now), "hours": TRIAL_HOURS,
                  "note": "Starts at the first collector run with the paper book live and no trading key on the bot."}
         save_json(path("trial.json"), trial)
-    # ---- Pick Trading paper book
-    cfg = load_json(path("strategy_config.json"), {"version": 1, "params": DEFAULT_PARAMS})
-    params = {**DEFAULT_PARAMS, **cfg["params"]}
-    paper = load_json(path("paper.json"), {"trades": []})
+    # ---- Pick Trading paper book. One paper book, but every trade carries its feed tag and is
+    # decided by that feed's own settings. The same ticker+side in both feeds stays two separate trades.
+    cfgs = load_feed_cfgs(now)
+    paper = load_paper()
     keys = {t["key"] for t in paper["trades"]}
     cand = [picks[i] for i in new_ids if picks[i].get("mapped") and (picks[i].get("startTs") or 0) > now]
     n_fill = n_miss = 0
     if cand:
         medians = load_json(path("wallet_medians.json"), {})
-        _, feats, book = learn.build_features(picks, medians)
+        _, feats, books, _names = learn.build_features(picks, medians)
         for r in sorted(cand, key=lambda x: x["id"]):
+            feed = r["feed"]
+            fcfg = cfgs["feeds"][feed]
+            params = {**FEED_DEFAULTS[feed], **{k: v for k, v in fcfg["params"].items() if k in FEED_DEFAULTS[feed]}}
             f = feats[r["id"]]
             if not learn.eligible(r, f, params):
                 continue
-            key = f"{r['ticker']}|{r['side']}|{pt_day(now)}"
+            key = f"{feed}|{r['ticker']}|{r['side']}|{pt_day(now)}"
             if key in keys:
-                for t in paper["trades"]:
-                    if t["key"] == key and r["src"] not in t["srcs"]:
-                        t["srcs"].append(r["src"]); t["pickIds"].append(r["id"])
                 continue
             ask = r.get("ask")
             limit = round(min(r["price"] + SLIP_LIMIT, r.get("maxPay") or 1), 4)
             filled = ask is not None and ask <= limit + 1e-9
-            top = [b[1] or b[0][:8] for b in (r.get("backers") or [])[:3]]
-            if r["src"] == "kalshi_scanner" and not top:
-                top = [b[1] or b[0][:8] for b in next((x.get("backers") for x in picks.values() if x["src"] == "polymarket_scanner" and x.get("ticker") == r["ticker"] and x.get("side") == r["side"] and x.get("backers")), [])[:3]]
-            why = []
-            why.append(f"{'Kalshi Scanner ' + r['verdict'] if r['src'] == 'kalshi_scanner' else 'Polymarket Scanner ' + r['verdict'].title()}")
+            # backer names: own backers, or (Kalshi Scanner picks) identity looked up from Polymarket public data
+            top = f.get("backers") or []
+            why = [f"{FEED_LABEL[feed]} {r['verdict'].title() if feed == POLY_FEED else r['verdict']}"]
             why.append(f"{r.get('nb') or f['nbk']} backer(s)")
             if f.get("cap") is not None:
-                why.append(f"best capper score {f['cap']*100:+.1f}% (n={f['capN']})")
+                why.append(f"best capper score {f['cap']*100:+.1f}% on the {FEED_LABEL[feed]} board (n={f['capN']})")
             if f.get("copy"):
                 why.append("copy-list backer")
             if f.get("hot"):
                 why.append(f"{f['hot']} hot backer(s)")
             if f.get("ratio"):
                 why.append(f"stake {f['ratio']:.1f}× usual")
-            t = {"key": key, "ticker": r["ticker"], "side": r["side"], "srcs": [r["src"]], "pickIds": [r["id"]],
-                 "version": cfg.get("version", 1), "ts": now, "tsPt": pt_str(now), "startTs": r.get("startTs"),
+            t = {"key": key, "feed": feed, "ticker": r["ticker"], "side": r["side"], "srcs": [feed], "pickIds": [r["id"]],
+                 "version": fcfg.get("version", 1), "ts": now, "tsPt": pt_str(now), "startTs": r.get("startTs"),
                  "game": r.get("q"), "label": r.get("label"), "league": r.get("league"), "kind": r.get("kind"),
                  "verdict": r.get("verdict"), "cappers": top, "why": "; ".join(why), "signalPrice": r["price"],
                  "maxPay": r.get("maxPay"), "limit": limit, "ask": ask, "filled": filled, "result": None, "pnl": None}

@@ -28,6 +28,13 @@ TRADE_KINDS = ("moneyline", "spread", "total")
 BACKFILL_SLIP = 0.01  # estimated fill = signal + 1c for backfilled rows (no saved ask)
 TRIAL_HOURS = 48
 
+# Two separate feeds. They are never merged: every pick, paper trade, capper score and
+# learner record carries one of these tags, and each feed has its own settings and board.
+KALSHI_FEED = "kalshi_scanner"
+POLY_FEED = "polymarket_scanner"
+FEEDS = (KALSHI_FEED, POLY_FEED)
+FEED_LABEL = {KALSHI_FEED: "Kalshi Scanner", POLY_FEED: "Polymarket Scanner"}
+
 # ---------------------------------------------------------------- io
 
 def path(name: str) -> str:
@@ -58,6 +65,7 @@ def load_picks() -> dict:
                 line = line.strip()
                 if line:
                     r = json.loads(line)
+                    r.setdefault("feed", r.get("src"))
                     out[r["id"]] = r
     except FileNotFoundError:
         pass
@@ -199,12 +207,7 @@ def market_result(m: dict):
 
 # ---------------------------------------------------------------- default strategy (v1 seed)
 
-DEFAULT_PARAMS = {
-    "sources": ["kalshi_scanner", "polymarket_scanner"],
-    "kalshi_verdicts": ["STRONG", "GOOD"],
-    "poly_require_golden": True,
-    "poly_slate_only": False,
-    "poly_min_backers": 1,
+_COMMON = {
     "min_price": 0.30,
     "max_price": 0.80,
     "kinds": ["moneyline", "spread", "total"],
@@ -215,6 +218,63 @@ DEFAULT_PARAMS = {
     "max_hours_before": None,
     "blocked_leagues": [],
 }
+# Seed rules, one set per feed (each feed's learner changes only its own set).
+FEED_DEFAULTS = {
+    KALSHI_FEED: {**_COMMON, "kalshi_verdicts": ["STRONG", "GOOD"]},
+    POLY_FEED: {**_COMMON, "poly_require_golden": True, "poly_slate_only": False, "poly_min_backers": 1},
+}
+FEED_SEED_REASON = {
+    KALSHI_FEED: "Seed rules: Kalshi Scanner STRONG+GOOD picks, skip picks led by a skip-list capper, 30–80¢, moneylines/spreads/totals.",
+    POLY_FEED: "Seed rules: Polymarket Scanner Golden picks, skip picks led by a skip-list capper, 30–80¢, moneylines/spreads/totals.",
+}
+FEED_PARAM_KEYS = {f: set(FEED_DEFAULTS[f]) for f in FEEDS}
+
+
+def load_feed_cfgs(now=None, save=True):
+    """Per-feed learner settings: {"feeds": {feed: {version, params, ...}}, "loose_bar_start_ts": ...}.
+
+    Migrates the old single combined config once: its v2 settings stay as the Polymarket
+    Scanner feed's starting point (its Polymarket-only keys), and the Kalshi Scanner feed
+    starts fresh at v1 from its own seed rules.
+    """
+    now = now or now_ts()
+    cfg = load_json(path("strategy_config.json"), None)
+    if cfg and "feeds" in cfg:
+        for f in FEEDS:
+            cfg["feeds"].setdefault(f, _fresh_cfg(f, now))
+        return cfg
+    out = {"loose_bar_start_ts": (cfg or {}).get("loose_bar_start_ts", now), "feeds": {}}
+    for f in FEEDS:
+        out["feeds"][f] = _fresh_cfg(f, now)
+    if cfg:
+        old = out["feeds"][POLY_FEED]
+        keep = FEED_PARAM_KEYS[POLY_FEED]
+        old.update(version=cfg.get("version", 1), created_ts=cfg.get("created_ts", now), updated_ts=cfg.get("updated_ts", now),
+                   updated_at_pt=cfg.get("updated_at_pt", pt_str(now)),
+                   params={**FEED_DEFAULTS[POLY_FEED], **{k: v for k, v in cfg["params"].items() if k in keep}},
+                   reason=(cfg.get("reason") or "") + " [chosen before the feeds were split; carried over as the Polymarket Scanner feed's settings and re-tested on Polymarket rows only]",
+                   preSplit=True)
+    if save:
+        save_json(path("strategy_config.json"), out)
+    return out
+
+
+def _fresh_cfg(feed, now):
+    return {"feed": feed, "version": 1, "created_ts": now, "updated_ts": now, "updated_at_pt": pt_str(now),
+            "params": dict(FEED_DEFAULTS[feed]), "reason": FEED_SEED_REASON[feed]}
+
+
+def load_paper():
+    """Paper book. Every trade carries one feed tag; trades are never shared across feeds."""
+    paper = load_json(path("paper.json"), {"trades": []})
+    for t in paper["trades"]:
+        if not t.get("feed"):
+            t["feed"] = (t.get("srcs") or [POLY_FEED])[0]
+            t["srcs"] = [t["feed"]]
+        if not t["key"].startswith(t["feed"] + "|"):
+            t["key"] = t["feed"] + "|" + t["key"]
+    return paper
+
 
 # capper scoring constants
 SHRINK_K = 15.0

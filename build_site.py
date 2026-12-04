@@ -1,7 +1,9 @@
 """Build docs/data.json for the Learning Bot site (no secrets, paper only)."""
 from collections import defaultdict
-from lib import load_json, save_json, path, load_picks, now_ts, pt_str, pt_day, DOCS, TRIAL_HOURS, PAPER_STAKE
+from lib import FEEDS, FEED_LABEL, load_paper, load_json, save_json, path, load_picks, now_ts, pt_str, pt_day, DOCS, TRIAL_HOURS, PAPER_STAKE
 import os
+from lib import load_feed_cfgs
+from learn import migrate_log
 
 PASS = {"min_wr": 60.0, "min_fill": 60.0, "max_slip_c": 2.0, "min_trades": 20, "max_day_share": 50.0}
 
@@ -22,6 +24,23 @@ def group(trades, keyf):
                 d["open"] += 1
             d["pnl"] += t.get("pnl") or 0
     return sorted([{"key": k, **{**v, "pnl": round(v["pnl"], 2)}} for k, v in g.items()], key=lambda x: -x["pnl"])
+
+
+def feed_split(trades):
+    """Record per feed plus a combined total, over the given paper trades."""
+    def one(tt):
+        fills = [t for t in tt if t.get("filled")]
+        settled = [t for t in fills if t.get("result") in ("W", "L")]
+        w = sum(1 for t in settled if t["result"] == "W")
+        n = len(settled)
+        return {"attempts": len(tt), "fills": len(fills), "misses": len(tt) - len(fills), "settled": n, "w": w, "l": n - w,
+                "open": len(fills) - n, "pnl": round(sum(t["pnl"] for t in settled), 2),
+                "winRate": round(100 * w / n, 1) if n else None,
+                "fillRate": round(100 * len(fills) / len(tt), 1) if tt else None,
+                "avgSlip": round(100 * sum(t.get("slip") or 0 for t in fills) / len(fills), 2) if fills else None}
+    out = {f: one([t for t in trades if t["feed"] == f]) for f in FEEDS}
+    out["combined"] = one(trades)
+    return out
 
 
 def trial_summary(trades, trial, now):
@@ -68,28 +87,31 @@ def trial_summary(trades, trial, now):
             "meterPct": round(0.5 * time_pct + 50 * passed / len(checks), 1), "w": w, "l": n - w, "n": n,
             "open": len(fills) - n, "misses": attempts - len(fills), "pnl": pnl, "winRate": round(wr, 1) if wr is not None else None,
             "avgPrice": round(avg_px, 1) if avg_px is not None else None, "fillRate": round(fill_rate, 1) if fill_rate is not None else None,
-            "avgSlip": round(slip, 2) if slip is not None else None, "days": {k: round(v, 2) for k, v in sorted(days.items())}}
+            "avgSlip": round(slip, 2) if slip is not None else None, "byFeed": feed_split(tt), "days": {k: round(v, 2) for k, v in sorted(days.items())}}
 
 
 def main():
     now = now_ts()
-    paper = load_json(path("paper.json"), {"trades": []})
+    paper = load_paper()
     trades = paper["trades"]
     trial = load_json(path("trial.json"), None)
-    cfg = load_json(path("strategy_config.json"), {})
-    log = load_json(path("learning_log.json"), {"runs": [], "versions": []})
-    cap = load_json(path("cappers.json"), {"board": [], "counts": {}})
+    cfg = load_feed_cfgs(save=False)
+    log = migrate_log(load_json(path("learning_log.json"), {"runs": [], "versions": []}))
+    cap = load_json(path("cappers.json"), {"feeds": {}})
     st = load_json(path("status.json"), {})
     seed = load_json(path("seed_meta.json"), {})
     picks = load_picks()
-    counts = {"total": len(picks), "backfilled": sum(1 for r in picks.values() if r.get("backfilled")),
-              "live": sum(1 for r in picks.values() if not r.get("backfilled")),
-              "kalshiScanner": sum(1 for r in picks.values() if r["src"] == "kalshi_scanner"),
-              "polymarketScanner": sum(1 for r in picks.values() if r["src"] == "polymarket_scanner"),
-              "mapped": sum(1 for r in picks.values() if r.get("mapped")),
-              "trainingOnly": sum(1 for r in picks.values() if not r.get("mapped")),
-              "trainingOnlySettled": sum(1 for r in picks.values() if not r.get("mapped") and r.get("result")),
-              "settled": sum(1 for r in picks.values() if r.get("result"))}
+
+    def cnt(rs):
+        rs = list(rs)
+        return {"total": len(rs), "backfilled": sum(1 for r in rs if r.get("backfilled")),
+                "live": sum(1 for r in rs if not r.get("backfilled")),
+                "mapped": sum(1 for r in rs if r.get("mapped")),
+                "trainingOnly": sum(1 for r in rs if not r.get("mapped")),
+                "trainingOnlySettled": sum(1 for r in rs if not r.get("mapped") and r.get("result")),
+                "settled": sum(1 for r in rs if r.get("result")),
+                "liveSettled": sum(1 for r in rs if r.get("result") and not r.get("backfilled"))}
+    counts = {**cnt(picks.values()), "byFeed": {f: cnt(r for r in picks.values() if r["feed"] == f) for f in FEEDS}}
     fills = [t for t in trades if t.get("filled")]
     settled = [t for t in fills if t.get("result")]
     out = {
@@ -99,13 +121,15 @@ def main():
                  "w": sum(1 for t in settled if t["result"] == "W"), "l": sum(1 for t in settled if t["result"] == "L"),
                  "pnl": round(sum(t["pnl"] for t in settled), 2), "open": len(fills) - len(settled)},
         "trades": sorted(trades, key=lambda t: -t["ts"])[:400],
-        "bySource": group(trades, lambda t: t["srcs"]),
-        "byCapper": group(trades, lambda t: t.get("cappers") or ["(none)"])[:60],
-        "bySport": group(trades, lambda t: [t.get("league") or "?"]),
-        "byVersion": group(trades, lambda t: [f"v{t['version']}"]),
-        "config": cfg, "versions": log.get("versions", [])[-40:][::-1], "runs": log.get("runs", [])[-48:][::-1],
-        "cappers": {"updatedPt": cap.get("updated_pt"), "prior": cap.get("prior_pct"), "counts": cap.get("counts"),
-                    "board": cap.get("board", [])[:300]},
+        "byFeed": feed_split(trades),
+        "bySource": group(trades, lambda t: [t["feed"]]),
+        "byCapper": group(trades, lambda t: [f"{FEED_LABEL[t['feed']]} · {c}" for c in (t.get("cappers") or ["(none)"])])[:60],
+        "bySport": group(trades, lambda t: [f"{FEED_LABEL[t['feed']]} · {t.get('league') or '?'}"]),
+        "byVersion": group(trades, lambda t: [f"{FEED_LABEL[t['feed']]} v{t['version']}"]),
+        "config": {"bar": cfg.get("bar"), "loose_bar_ends_pt": cfg.get("loose_bar_ends_pt"), "feeds": cfg["feeds"]},
+        "feedLog": {f: {"versions": log["feeds"][f]["versions"][-40:][::-1], "runs": log["feeds"][f]["runs"][-24:][::-1]} for f in FEEDS},
+        "cappers": {"updatedPt": cap.get("updated_pt"), "feeds": {f: {**{k: v for k, v in (cap.get("feeds", {}).get(f) or {}).items() if k not in ("board", "lists")},
+                                                                 "board": ((cap.get("feeds", {}).get(f) or {}).get("board") or [])[:300]} for f in FEEDS}},
         "counts": counts, "seed": seed, "status": st,
         "controls": {"mode": "PAPER ONLY", "liveTrading": "Locked: waiting for Noel's approval", "kalshiKey": "Not on this bot (by design)",
                      "orderPlacement": "None. No order code is wired in.", "paperStake": PAPER_STAKE,

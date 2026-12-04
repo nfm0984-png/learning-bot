@@ -1,10 +1,12 @@
 (function(){
-  let D=null; const F={src:'all',ver:'all',sport:'all',state:'all'};
+  let D=null; const F={src:'all',ver:'all',sport:'all',state:'all'}; let capFeed='kalshi_scanner', lrnFeed='kalshi_scanner';
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money=n=>n==null?'—':(n<0?'-$':'+$')+Math.abs(n).toFixed(2);
   const cls=n=>n==null?'':(n>0?'g':(n<0?'r':''));
   const c=p=>p==null?'—':Math.round(p*100)+'¢';
+  const feedTag=f=>`<span class="tag feed-${f==='kalshi_scanner'?'k':'p'}">${f==='kalshi_scanner'?'Kalshi Scanner':'Polymarket Scanner'}</span>`;
+  const FEEDS=['kalshi_scanner','polymarket_scanner'];
   const srcName=s=>s==='kalshi_scanner'?'Kalshi Scanner':'Polymarket Scanner';
   const ptTime=ts=>ts?new Date(ts*1000).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT':'';
 
@@ -32,6 +34,12 @@
     renderPick(); renderCappers(); renderLearner(); renderLive(); renderControls();
   }
 
+  function splitTable(by,title){
+    const row=(name,x)=>`<tr><td>${name}</td><td>${x.w}–${x.l}</td><td>${x.winRate==null?'—':x.winRate+'%'}</td><td class="${cls(x.pnl)}">${money(x.pnl)}</td><td>${x.fills}</td><td>${x.open}</td><td>${x.misses}</td><td>${x.fillRate==null?'—':Math.round(x.fillRate)+'%'}</td><td>${x.avgSlip==null?'—':x.avgSlip+'¢'}</td></tr>`;
+    if(!by) return '';
+    return `<h3>${title}</h3><div class="scroll"><table><thead><tr><th>Feed</th><th>W–L</th><th>Win %</th><th>P&L</th><th>Fills</th><th>Open</th><th>Misses</th><th>Fill rate</th><th>Avg slip</th></tr></thead><tbody>${FEEDS.map(f=>row(feedTag(f),by[f])).join('')}${row('<b>Combined</b>',by.combined)}</tbody></table></div>`;
+  }
+
   function trialCard(){
     const T=D.trial; if(!T) return `<div class="card"><h2>48-hour trial</h2><p class="muted">Starts on the first collector run.</p></div>`;
     return `<div class="card"><h2>48-hour trial · <span class="t">${esc(T.status)}</span></h2>
@@ -40,15 +48,16 @@
       <div class="meter"><div style="width:${T.meterPct}%"></div></div>
       <div class="muted small" style="margin-top:4px">Half time elapsed, half pass marks. It never goes live by itself: passing only unlocks your approval.</div>
       <ul class="checks">${T.checks.map(x=>`<li><span>${x.ok?'✅':'⬜'} ${esc(x.name)}</span><b class="${x.ok?'g':''}">${esc(x.value)}</b></li>`).join('')}</ul>
-      <div class="small muted" style="margin-top:8px">Trial counts only real-time paper trades that map to Kalshi. Backfilled history and Polymarket-only picks train the learner but never count here.</div></div>`;
+      ${splitTable(T.byFeed,'Trial record by feed (combined total is what the pass marks judge)')}
+      <div class="small muted" style="margin-top:8px">The pass marks above are judged on the <b>combined</b> paper book; the split below is for information. Trial counts only real-time paper trades that map to Kalshi. Backfilled history and Polymarket-only picks train the learner but never count here.</div></div>`;
   }
 
   function renderPick(){
     const B=D.book,T=D.trial||{};
     const trades=D.trades;
     const opts=(arr)=>['all',...arr].map(v=>`<option value="${esc(v)}">${v==='all'?'All':esc(v)}</option>`).join('');
-    const vers=[...new Set(trades.map(t=>'v'+t.version))], sports=[...new Set(trades.map(t=>t.league))];
-    let rows=trades.filter(t=>(F.src==='all'||t.srcs.includes(F.src))&&(F.ver==='all'||('v'+t.version)===F.ver)&&(F.sport==='all'||t.league===F.sport)
+    const vers=[...new Set(trades.map(t=>srcName(t.feed)+' v'+t.version))], sports=[...new Set(trades.map(t=>t.league))];
+    let rows=trades.filter(t=>(F.src==='all'||t.feed===F.src)&&(F.ver==='all'||(srcName(t.feed)+' v'+t.version)===F.ver)&&(F.sport==='all'||t.league===F.sport)
       &&(F.state==='all'||(F.state==='open'&&t.filled&&!t.result)||(F.state==='settled'&&t.result)||(F.state==='miss'&&!t.filled)));
     const wr=B.settled?Math.round(100*B.w/B.settled):null;
     $('#tab-pick').innerHTML=`
@@ -57,28 +66,29 @@
         ${stat('Record',B.w+'–'+B.l,wr==null?'no settled trades yet':wr+'% win rate')}
         ${stat('Open',B.open,'filled, waiting on result')}
         ${stat('Fill rate',B.attempts?Math.round(100*B.fills/B.attempts)+'%':'—',B.fills+' fills · '+B.misses+' misses')}
-        ${stat('Rules',D.config&&('v'+D.config.version)||'—','learner version in use')}
+        ${stat('Rules',D.config?FEEDS.map(f=>'v'+D.config.feeds[f].version).join(' / '):'—','Kalshi Scanner / Polymarket Scanner')}
       </div>
       ${trialCard()}
+      <div class="card"><h2>Paper record by feed</h2><p class="muted small">Two separate feeds, never merged. If both scanners pick the same ticker and side, that is two separate $4 paper trades, each tagged with its own feed. All-time since the paper book started.</p>${splitTable(D.byFeed,'')}</div>
       <div class="card"><h2>Pick Trading paper trades</h2>
         <div class="filters">
-          <select id="f-src">${['all','kalshi_scanner','polymarket_scanner'].map(v=>`<option value="${v}">${v==='all'?'Both scanners':srcName(v)}</option>`).join('')}</select>
+          <select id="f-src">${['all','kalshi_scanner','polymarket_scanner'].map(v=>`<option value="${v}">${v==='all'?'Both feeds':srcName(v)}</option>`).join('')}</select>
           <select id="f-ver">${opts(vers)}</select>
           <select id="f-sport">${opts(sports)}</select>
           <select id="f-state"><option value="all">All</option><option value="open">Open</option><option value="settled">Settled</option><option value="miss">Misses</option></select>
         </div>
-        <div class="scroll"><table><thead><tr><th>Signal</th><th>Pick</th><th>Source</th><th>Cappers</th><th>Why</th><th>Signal / fill</th><th>Result</th><th>P&L</th></tr></thead><tbody>
+        <div class="scroll"><table><thead><tr><th>Signal</th><th>Pick</th><th>Feed</th><th>Cappers</th><th>Why</th><th>Signal / fill</th><th>Result</th><th>P&L</th></tr></thead><tbody>
         ${rows.length?rows.map(t=>`<tr>
-          <td class="small">${esc(t.tsPt)}<br><span class="muted">v${t.version}</span></td>
+          <td class="small">${esc(t.tsPt)}<br><span class="muted">${t.feed==='kalshi_scanner'?'Kalshi':'Polymarket'} v${t.version}</span></td>
           <td><b>${esc(t.side)} · ${esc(t.label||'')}</b><br><span class="muted small">${esc(t.game||'')} · ${esc(t.league)} ${esc(t.kind)}</span><br><span class="muted small">${esc(t.ticker)}</span></td>
-          <td class="small">${t.srcs.map(srcName).join(' + ')}<br><span class="muted">${esc(t.verdict)}</span></td>
+          <td class="small">${feedTag(t.feed)}<br><span class="muted">${esc(t.verdict)}</span></td>
           <td class="small">${(t.cappers||[]).map(esc).join(', ')||'—'}</td>
           <td class="small muted">${esc(t.why)}</td>
           <td class="small">${c(t.signalPrice)} → ${t.filled?'<b>'+c(t.fillPrice)+'</b>':'<span class="a">miss</span>'}<br><span class="muted">${t.filled?(t.contracts+' ct · fee $'+t.fee.toFixed(2)):esc(t.missReason||'')}</span></td>
           <td>${t.result?(t.result==='W'?'<b class="g">W</b>':'<b class="r">L</b>'):(t.filled?'<span class="muted">open</span>':'—')}</td>
           <td class="${cls(t.pnl)}">${t.pnl==null?'—':money(t.pnl)}</td></tr>`).join(''):`<tr><td colspan="8" class="muted">No paper trades yet. The first ones land when a scanner publishes a new pick that the current rules call best.</td></tr>`}
         </tbody></table></div></div>
-      <div class="card"><h2>Breakdown</h2>${['bySource','bySport','byVersion','byCapper'].map(k=>`<h3>${{bySource:'By scanner',bySport:'By sport',byVersion:'By rules version',byCapper:'By capper'}[k]}</h3>${grp(D[k],k==='bySource')}`).join('')}</div>`;
+      <div class="card"><h2>Breakdown</h2>${['bySource','bySport','byVersion','byCapper'].map(k=>`<h3>${{bySource:'By feed',bySport:'By feed and sport',byVersion:'By feed and rules version',byCapper:'By feed and capper'}[k]}</h3>${grp(D[k],k==='bySource')}`).join('')}</div>`;
     const bind=(id,key)=>{const el=$(id);el.value=F[key];el.onchange=()=>{F[key]=el.value;renderPick();};};
     bind('#f-src','src');bind('#f-ver','ver');bind('#f-sport','sport');bind('#f-state','state');
   }
@@ -86,37 +96,52 @@
     return `<div class="scroll"><table><thead><tr><th></th><th>Fills</th><th>W–L</th><th>Open</th><th>Misses</th><th>P&L</th></tr></thead><tbody>${arr.map(g=>`<tr><td>${esc(src?srcName(g.key):g.key)}</td><td>${g.n}</td><td>${g.w}–${g.l}</td><td>${g.open}</td><td>${g.miss}</td><td class="${cls(g.pnl)}">${money(g.pnl)}</td></tr>`).join('')}</tbody></table></div>`;}
 
   let capFilter='all';
+  function feedToggle(cur,id){return `<div class="toggle" id="${id}">${FEEDS.map(f=>`<button type="button" data-f="${f}" class="${f===cur?'on':''}">${srcName(f)}</button>`).join('')}</div>`;}
   function renderCappers(){
-    const C=D.cappers||{}; const b=(C.board||[]).filter(x=>capFilter==='all'||x.list===capFilter||(capFilter==='hot'&&x.form==='Hot')||(capFilter==='pinned'&&x.pinned));
-    $('#tab-cappers').innerHTML=`<div class="stats">${stat('Copy list',(C.counts||{}).copy||0,'proven after fees','g')}${stat('Skip list',(C.counts||{}).skip||0,'losing when copied','r')}${stat('Cappers scored',(C.board||[]).length+'+','3+ settled picks shown')}${stat('Average (prior)',(C.prior==null?'—':C.prior+'%'),'small samples pulled toward this')}</div>
-      <div class="card"><h2>Ranked capper board · both feeds</h2>
-      <p class="muted small">Score = copy ROI at the Kalshi price (longshot wins capped at +300%), shrunk toward the average (k=15). Cappers with 15+ settled picks rank first, so a 3–0 can't top a proven record. Copy: 15+ picks and score ≥ +5%. Skip: 15+ and ≤ −5%. Form compares the last 7 days / 20 picks to the long-run record. Updated ${esc(C.updatedPt||'')}.</p>
+    const CF=((D.cappers||{}).feeds||{})[capFeed]||{board:[],counts:{}}; const C=D.cappers||{};
+    const b=(CF.board||[]).filter(x=>capFilter==='all'||x.list===capFilter||(capFilter==='hot'&&x.form==='Hot')||(capFilter==='pinned'&&x.pinned));
+    const other=FEEDS.filter(f=>f!==capFeed)[0], OC=((D.cappers||{}).feeds||{})[other]||{};
+    const how=capFeed==='kalshi_scanner'
+      ?'Scored <b>only on Kalshi Scanner picks</b> and how they settled. The Kalshi Scanner does not list wallets, so the backer names for each pick are looked up from the Polymarket Scanner\'s public data (identity only). No Polymarket results or scores are used here.'
+      :'Scored <b>only on Polymarket Scanner picks</b> (including training-only picks with no Kalshi market) and how they settled. No Kalshi Scanner results are used here.';
+    $('#tab-cappers').innerHTML=`${feedToggle(capFeed,'cap-toggle')}<div class="stats">${stat('Copy list',(CF.counts||{}).copy||0,'proven after fees','g')}${stat('Skip list',(CF.counts||{}).skip||0,'losing when copied','r')}${stat('Cappers scored',CF.scored==null?(CF.board||[]).length:CF.scored,'3+ settled picks on this feed')}${stat('Average (prior)',(CF.prior_pct==null?'—':CF.prior_pct+'%'),'small samples pulled toward this')}</div>
+      <div class="card"><h2>${feedTag(capFeed)} capper board</h2>
+      <p class="muted small" style="margin-bottom:6px">${how}</p>
+      <p class="muted small">Score = copy ROI at the Kalshi price (longshot wins capped at +300%), shrunk toward this feed's average (k=15). Cappers with 15+ settled picks rank first, so a 3–0 can't top a proven record. Copy: 15+ picks and score ≥ +5%. Skip: 15+ and ≤ −5%. Form compares the last 7 days / 20 picks to the long-run record. The ${esc(srcName(other))} board has ${OC.scored==null?'—':OC.scored} cappers and is scored separately. Updated ${esc(C.updatedPt||'')}.</p>
       <div class="filters"><select id="f-cap"><option value="all">All</option><option value="copy">Copy</option><option value="watch">Watch</option><option value="skip">Skip</option><option value="hot">Hot</option><option value="pinned">Pinned</option></select></div>
-      <div class="scroll"><table><thead><tr><th>#</th><th>Capper</th><th>List</th><th>Form</th><th>Score</th><th>W–L</th><th>Win %</th><th>Copy ROI</th><th>Recent ROI</th></tr></thead><tbody>
-      ${b.slice(0,300).map(x=>`<tr><td>${x.rank}</td><td><b>${esc(x.name)}</b>${x.pinned?' <span class="tag">📌 pinned</span>':''}${x.note?`<div class="muted small">${esc(x.note)}</div>`:''}</td><td><span class="tag ${x.list}">${x.list}</span></td><td>${x.form!=='—'?`<span class="tag ${x.form}">${x.form}</span>`:'<span class="muted">—</span>'}</td><td class="${cls(x.score)}">${x.score>0?'+':''}${x.score}%</td><td>${x.w}–${x.l}</td><td>${x.wr??'—'}%</td><td class="${cls(x.roi)}">${x.roi}%</td><td class="${cls(x.recentRoi)}">${x.recentRoi==null?'—':x.recentRoi+'%'}</td></tr>`).join('')}
+      <div class="scroll"><table><thead><tr><th>#</th><th>Capper</th><th>Feed</th><th>List</th><th>Form</th><th>Score</th><th>W–L</th><th>Win %</th><th>Copy ROI</th><th>Recent ROI</th></tr></thead><tbody>
+      ${b.length?b.slice(0,300).map(x=>`<tr><td>${x.rank}</td><td><b>${esc(x.name)}</b>${x.pinned?' <span class="tag">📌 pinned</span>':''}${x.note?`<div class="muted small">${esc(x.note)}</div>`:''}</td><td>${feedTag(x.feed||capFeed)}</td><td><span class="tag ${x.list}">${x.list}</span></td><td>${x.form!=='—'?`<span class="tag ${x.form}">${x.form}</span>`:'<span class="muted">—</span>'}</td><td class="${cls(x.score)}">${x.score>0?'+':''}${x.score}%</td><td>${x.w}–${x.l}</td><td>${x.wr??'—'}%</td><td class="${cls(x.roi)}">${x.roi}%</td><td class="${cls(x.recentRoi)}">${x.recentRoi==null?'—':x.recentRoi+'%'}</td></tr>`).join(''):'<tr><td colspan="10" class="muted">No cappers match yet.</td></tr>'}
       </tbody></table></div></div>`;
     const el=$('#f-cap');el.value=capFilter;el.onchange=()=>{capFilter=el.value;renderCappers();};
+    document.querySelectorAll('#cap-toggle button').forEach(x=>x.onclick=()=>{capFeed=x.dataset.f;renderCappers();});
   }
 
   function mrow(name,m){ if(!m) return ''; return `<tr><td>${name}</td><td>${m.trade_count}</td><td>${m.wins}–${m.losses}</td><td>${m.win_rate??'—'}%</td><td class="${cls(m.net_pnl)}">${money(m.net_pnl)}</td><td>${m.max_drawdown_pct}%</td></tr>`;}
   function renderLearner(){
-    const K=D.config||{},P=K.params||{},M=K.metrics||{};
+    const CFG=D.config||{feeds:{}}, K=CFG.feeds[lrnFeed]||{},P=K.params||{},M=K.metrics||{}, FL=(D.feedLog||{})[lrnFeed]||{versions:[],runs:[]};
+    const BF=(D.counts.byFeed||{})[lrnFeed]||{};
     const p=(k,v)=>`<div>${k}</div><div>${esc(Array.isArray(v)?v.join(', ')||'none':(v==null?'off':v))}</div>`;
-    $('#tab-learner').innerHTML=`<div class="stats">${stat('Rules version','v'+(K.version||1),esc(K.updated_at_pt||''))}${stat('Promotion bar',esc(K.bar||''),K.bar==='week-one loose'?'normal bar returns '+esc(K.loose_bar_ends_pt||''):'')}${stat('Last learn',esc((K.last_run_pt||'').replace(/, \d{4},/,',')),'hourly at :40')}${stat('History',D.counts.settled+' settled','of '+D.counts.total+' picks')}</div>
-      <div class="card"><h2>Current rules · v${K.version}</h2><p class="muted small" style="margin-bottom:8px">${esc(K.reason||'')}</p><div class="kv">
-        ${p('Scanners',(P.sources||[]).map(srcName))}${p('Kalshi Scanner verdicts',P.kalshi_verdicts)}${p('Polymarket: Golden only',P.poly_require_golden?'yes':'no')}${p('Polymarket: on public slate only',P.poly_slate_only?'yes':'no')}${p('Polymarket: min backers',P.poly_min_backers)}
+    const feedRules=lrnFeed==='kalshi_scanner'
+      ?p('Kalshi Scanner verdicts',P.kalshi_verdicts)
+      :p('Polymarket: Golden only',P.poly_require_golden?'yes':'no')+p('Polymarket: on public slate only',P.poly_slate_only?'yes':'no')+p('Polymarket: min backers',P.poly_min_backers);
+    $('#tab-learner').innerHTML=`${feedToggle(lrnFeed,'lrn-toggle')}
+      <div class="stats">${FEEDS.map(f=>stat(srcName(f)+' rules','v'+((CFG.feeds[f]||{}).version||1),esc((CFG.feeds[f]||{}).updated_at_pt||''))).join('')}${stat('Promotion bar',esc(CFG.bar||''),CFG.bar==='week-one loose'?'normal bar returns '+esc(CFG.loose_bar_ends_pt||''):'')}${stat('Last learn',esc((K.last_run_pt||'').replace(/, \d{4},/,',')),'hourly at :40')}${stat('History · '+srcName(lrnFeed),(BF.settled||0)+' settled','of '+(BF.total||0)+' picks on this feed')}</div>
+      <p class="muted small" style="margin:0 2px 10px">Each feed has its own settings, candidate tests, promotion decision and version number. Neither feed's results train the other's rules.${lrnFeed==='polymarket_scanner'&&K.preSplit?' This feed started from the settings that were in use before the split (v1–v2), now re-tested on Polymarket rows only.':''}</p>
+      <div class="card"><h2>${feedTag(lrnFeed)} current rules · v${K.version}</h2><p class="muted small" style="margin-bottom:8px">${esc(K.reason||'')}</p><div class="kv">
+        ${feedRules}
         ${p('Price band',c(P.min_price)+' – '+c(P.max_price))}${p('Market types',P.kinds)}${p('Min best-capper score',P.min_cap_score==null?'off':(P.min_cap_score*100).toFixed(0)+'%')}${p('Needs a copy-list backer',P.require_copy_backer?'yes':'no')}${p('Skip if top backer is on skip list',P.exclude_skip_top?'yes':'no')}${p('Min stake vs usual',P.min_stake_ratio?P.min_stake_ratio+'×':'off')}${p('Max hours before start',P.max_hours_before)}${p('Blocked leagues',P.blocked_leagues)}
-        ${p('Fixed (never learned)','$'+D.stake+' paper stake · fill ≤ signal + 2¢ and ≤ max pay · one trade per ticker+side+day · no combos, no props')}
+        ${p('Fixed (never learned)','$'+D.stake+' paper stake · fill ≤ signal + 2¢ and ≤ max pay · one trade per feed+ticker+side+day · no combos, no props')}
       </div>
-      <h3>Replay of current rules (last 14 days; tune = oldest 70%, unseen = newest 30%)</h3>
+      <h3>Replay of this feed's current rules (last 14 days; tune = oldest 70%, unseen = newest 30%)</h3>
       <div class="scroll"><table><thead><tr><th></th><th>Trades</th><th>W–L</th><th>Win %</th><th>P&L</th><th>Drawdown</th></tr></thead><tbody>${mrow('Tune',M.train)}${mrow('Unseen',M.val)}${mrow('Overall',M.overall)}</tbody></table></div>
-      <p class="muted small">Replay uses backfilled history with estimated fills (signal + 1¢) where no live ask was saved, plus observed asks for picks collected live.</p></div>
-      <div class="card"><h2>Version history</h2><div class="scroll"><table><thead><tr><th>Version</th><th>When</th><th>Change</th><th>Why</th><th>Bar</th></tr></thead><tbody>
-      ${(D.versions||[]).map(v=>`<tr><td><b>v${v.version}</b></td><td class="small">${esc(v.t_pt)}</td><td class="small">${esc(v.change)}</td><td class="small muted">${esc(v.reason)}</td><td class="small">${esc(v.bar)}</td></tr>`).join('')}
+      <p class="muted small">Replay uses backfilled history with estimated fills (signal + 1¢) where no live ask was saved, plus observed asks for picks collected live. Only ${esc(srcName(lrnFeed))} rows are replayed.</p></div>
+      <div class="card"><h2>${esc(srcName(lrnFeed))} version history</h2><div class="scroll"><table><thead><tr><th>Version</th><th>When</th><th>Change</th><th>Why</th><th>Bar</th></tr></thead><tbody>
+      ${(FL.versions||[]).map(v=>`<tr><td><b>v${v.version}</b>${v.preSplit?' <span class="tag">pre-split</span>':''}</td><td class="small">${esc(v.t_pt)}</td><td class="small">${esc(v.change)}</td><td class="small muted">${esc(v.reason)}</td><td class="small">${esc(v.bar)}</td></tr>`).join('')}
       </tbody></table></div></div>
-      <div class="card"><h2>Hourly runs</h2><div class="scroll"><table><thead><tr><th>When</th><th>Rows</th><th>Candidates</th><th>Outcome</th></tr></thead><tbody>
-      ${(D.runs||[]).map(r=>`<tr><td class="small">${esc(r.t_pt)}</td><td class="small">${r.settledMapped} graded Kalshi-mapped · ${r.trainingOnlySettled} training-only</td><td>${r.candidates}</td><td class="small muted">${esc(r.note)}</td></tr>`).join('')}
+      <div class="card"><h2>${esc(srcName(lrnFeed))} hourly runs</h2><div class="scroll"><table><thead><tr><th>When</th><th>Rows</th><th>Candidates</th><th>Outcome</th></tr></thead><tbody>
+      ${(FL.runs||[]).map(r=>`<tr><td class="small">${esc(r.t_pt)}</td><td class="small">${r.settledMapped} graded Kalshi-mapped${r.trainingOnlySettled?' · '+r.trainingOnlySettled+' training-only':''}</td><td>${r.candidates}</td><td class="small muted">${esc(r.note)}</td></tr>`).join('')}
       </tbody></table></div></div>`;
+    document.querySelectorAll('#lrn-toggle button').forEach(x=>x.onclick=()=>{lrnFeed=x.dataset.f;renderLearner();});
   }
 
   function renderLive(){
@@ -133,8 +158,8 @@
       ${row('Mode','<b class="a">'+esc(K.mode)+'</b>')}${row('Live trading',esc(K.liveTrading))}${row('Kalshi key',esc(K.kalshiKey))}${row('Order placement',esc(K.orderPlacement))}
       ${row('Paper stake','$'+K.paperStake.toFixed(2)+' flat')}${row('Cap / daily stop','Not used on paper. Set when you approve live.')}
       ${row('Collector ('+esc(K.schedule.collector)+')',job('c',S.collector))}${row('Grader ('+esc(K.schedule.grader)+')',job('g',S.grader))}${row('Learner ('+esc(K.schedule.learner)+')',job('l',S.learner))}
-      ${row('Picks stored',`${cnt.total} (${cnt.backfilled} backfilled, ${cnt.live} live)`)}${row('By scanner',`${cnt.kalshiScanner} Kalshi Scanner · ${cnt.polymarketScanner} Polymarket Scanner`)}
-      ${row('Training-only (no Kalshi market)',`${cnt.trainingOnly} picks, ${cnt.trainingOnlySettled} graded. Train capper scores only; never traded or counted in the trial.`)}
+      ${row('Picks stored',`${cnt.total} (${cnt.backfilled} backfilled, ${cnt.live} live)`)}${FEEDS.map(f=>{const x=cnt.byFeed[f];return row(esc(srcName(f))+' picks',`${x.total} (${x.live} live, ${x.backfilled} backfilled) · ${x.settled} graded`);}).join('')}
+      ${row('Training-only (Polymarket Scanner, no Kalshi market)',`${cnt.byFeed.polymarket_scanner.trainingOnly} picks, ${cnt.byFeed.polymarket_scanner.trainingOnlySettled} graded. Train the Polymarket board only; never traded or counted in the trial.`)}
       ${row('Seeded',`${esc(sd.seededAt||'')} from the scanners' git history`)}
     </div></div>`;
   }

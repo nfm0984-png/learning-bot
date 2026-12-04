@@ -6,7 +6,7 @@ which the collector copies in.
 """
 from datetime import datetime
 from lib import (load_picks, save_picks, load_json, save_json, path, fetch_markets,
-                 market_result, now_ts, pt_str, trade_pnl)
+                 market_result, now_ts, pt_str, trade_pnl, load_paper)
 
 
 def iso_ts(s):
@@ -19,7 +19,7 @@ def iso_ts(s):
 def main():
     now = now_ts()
     picks = load_picks()
-    paper = load_json(path("paper.json"), {"trades": []})
+    paper = load_paper()
     need = set()
     for r in picks.values():
         if r.get("mapped") and r.get("resSrc") != "kalshi" and r.get("startTs") and r["startTs"] < now - 1800:

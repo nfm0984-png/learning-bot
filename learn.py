@@ -1,5 +1,13 @@
 """Hourly learner, modeled on btc-paper-bot/learn.py.
 
+TWO SEPARATE FEEDS. The Kalshi Scanner feed and the Polymarket Scanner feed are never
+merged. Each feed has its own capper board (scored only on that feed's own pick results),
+its own settings section (strategy_config.json -> feeds.<feed>), its own candidate grid,
+its own promotion decision and its own version number. Neither feed's results train the
+other's rules or scores. The only cross-feed lookup is backer IDENTITY: Kalshi Scanner
+picks carry no wallet names, so for the same ticker+side we read the wallet names (and
+stake size) from the Polymarket Scanner's public data. Results and scores never cross.
+
 1. Rebuild capper scores walk-forward (only results known before each pick),
    shrunk toward the average for small samples, with Hot/Cooling/Cold form.
 2. Build ~60 candidate rule sets, each a single tweak of the current rules.
@@ -15,7 +23,7 @@ import copy
 import json
 from collections import defaultdict, deque
 
-from lib import (DEFAULT_PARAMS, SHRINK_K, COPY_MIN_N, COPY_SCORE, SKIP_SCORE, RECENT_N, RECENT_DAYS,
+from lib import (FEED_DEFAULTS, FEEDS, FEED_LABEL, KALSHI_FEED, POLY_FEED, load_feed_cfgs, SHRINK_K, COPY_MIN_N, COPY_SCORE, SKIP_SCORE, RECENT_N, RECENT_DAYS,
                  SLIP_LIMIT, BACKFILL_SLIP, load_picks, load_json, save_json, path, now_ts, pt_str,
                  pt_day, trade_pnl, http_json, RAW_WHALE)
 
@@ -90,75 +98,94 @@ def load_wallet_medians():
 
 
 def build_features(picks, medians):
-    """Walk-forward capper features for every row; returns (rows, final_book)."""
+    """Walk-forward capper features for every row, one capper book per feed.
+
+    Returns (rows, feats, books, names) with books = {feed: CapperBook}. A row is only ever
+    scored against its own feed's book, and a book only learns from its own feed's results.
+    """
     rows = sorted(picks.values(), key=lambda r: (r.get("firstTs") or 0, r["id"]))
-    # Kalshi Scanner picks have no backer list: borrow the Polymarket Scanner's
-    # backers for the same ticker+side (its public feed is what the scanner is built from).
-    by_ts = {}
+    # Backer identity lookup (wallet, name, stake) from Polymarket Scanner public data.
+    # Identity only: no results or scores come from here.
+    ident = {}
+    names = {}
     for r in rows:
-        if r["src"] == "polymarket_scanner" and r.get("mapped"):
+        for b in r.get("backers") or []:
+            if b[1]:
+                names[b[0]] = b[1]
+        if r["src"] == POLY_FEED and r.get("mapped"):
             k = (r["ticker"], r["side"])
-            if len(r.get("backers") or []) > len(by_ts.get(k, [])):
-                by_ts[k] = r["backers"]
-    # settlement events: whale rows (mapped + unmapped) feed capper records
-    settled = [r for r in rows if r["src"] == "polymarket_scanner" and r.get("result") in ("W", "L") and r.get("price")]
-    all_units = [unit(r["price"], r["result"] == "W") for r in settled]
-    prior = sum(all_units) / len(all_units) if all_units else 0.0
-    prior = max(-0.15, min(0.05, prior))
-    ev = sorted(settled, key=lambda r: (r.get("settledTs") or ((r.get("startTs") or r["firstTs"]) + SETTLE_LAG)))
-    book = CapperBook(prior)
-    j = 0
-    feats = {}
-    for r in rows:
-        t = r.get("firstTs") or 0
+            if len(r.get("backers") or []) > len(ident.get(k, [])):
+                ident[k] = [[b[0], b[1], b[2]] for b in r["backers"]]
+    feats, books = {}, {}
+    for feed in FEEDS:
+        frows = [r for r in rows if r["feed"] == feed]
+
+        def backers_of(r, feed=feed):
+            own = r.get("backers") or []
+            if own or feed != KALSHI_FEED:
+                return own
+            return ident.get((r.get("ticker"), r.get("side")), [])
+
+        settled = [r for r in frows if r.get("result") in ("W", "L") and r.get("price")]
+        all_units = [unit(r["price"], r["result"] == "W") for r in settled]
+        prior = sum(all_units) / len(all_units) if all_units else 0.0
+        prior = max(-0.15, min(0.05, prior))
+        ev = sorted(settled, key=lambda r: (r.get("settledTs") or ((r.get("startTs") or r["firstTs"]) + SETTLE_LAG)))
+        book = CapperBook(prior)
+        j = 0
+        for r in frows:
+            t = r.get("firstTs") or 0
+            while j < len(ev):
+                e = ev[j]
+                ets = e.get("settledTs") or ((e.get("startTs") or e["firstTs"]) + SETTLE_LAG)
+                if ets > t:
+                    break
+                for b in backers_of(e):
+                    book.add(b[0], b[1], e["result"] == "W", e["price"], ets)
+                j += 1
+            backers = backers_of(r)
+            best, best_n, any_copy, hot, top_skip, ratio = None, 0, False, 0, False, 0.0
+            for i, b in enumerate(backers):
+                sc, n = book.score(b[0])
+                if best is None or sc > best:
+                    best, best_n = sc, n
+                stt = book.status(b[0])
+                if stt == "copy":
+                    any_copy = True
+                if i == 0 and stt == "skip" and b[0] not in PINNED:
+                    top_skip = True
+                if book.form(b[0], t)[0] == "Hot":
+                    hot += 1
+                med = medians.get(b[0])
+                if med and b[2]:
+                    ratio = max(ratio, b[2] / med)
+            feats[r["id"]] = {"cap": round(best, 4) if best is not None else None, "capN": best_n, "copy": any_copy,
+                              "hot": hot, "topSkip": top_skip, "ratio": round(ratio, 2), "nbk": len(backers),
+                              "backers": [b[1] or b[0][:8] for b in backers[:3]]}
+        # finish applying all of this feed's events for its current board
         while j < len(ev):
             e = ev[j]
             ets = e.get("settledTs") or ((e.get("startTs") or e["firstTs"]) + SETTLE_LAG)
-            if ets > t:
-                break
-            for b in e.get("backers") or []:
+            for b in backers_of(e):
                 book.add(b[0], b[1], e["result"] == "W", e["price"], ets)
             j += 1
-        backers = r.get("backers") or by_ts.get((r.get("ticker"), r.get("side")), [])
-        best, best_n, any_copy, hot, top_skip, ratio = None, 0, False, 0, False, 0.0
-        for i, b in enumerate(backers):
-            sc, n = book.score(b[0])
-            if best is None or sc > best:
-                best, best_n = sc, n
-            stt = book.status(b[0])
-            if stt == "copy":
-                any_copy = True
-            if i == 0 and stt == "skip" and b[0] not in PINNED:
-                top_skip = True
-            if book.form(b[0], t)[0] == "Hot":
-                hot += 1
-            med = medians.get(b[0])
-            if med and b[2]:
-                ratio = max(ratio, b[2] / med)
-        feats[r["id"]] = {"cap": round(best, 4) if best is not None else None, "capN": best_n, "copy": any_copy,
-                          "hot": hot, "topSkip": top_skip, "ratio": round(ratio, 2), "nbk": len(backers)}
-    # finish applying all events for the current board
-    while j < len(ev):
-        e = ev[j]
-        ets = e.get("settledTs") or ((e.get("startTs") or e["firstTs"]) + SETTLE_LAG)
-        for b in e.get("backers") or []:
-            book.add(b[0], b[1], e["result"] == "W", e["price"], ets)
-        j += 1
-    return rows, feats, book
+        books[feed] = book
+    return rows, feats, books, names
 
 
 # ------------------------------------------------------------------ rule evaluation
 
 def eligible(r, f, p):
+    """p is the settings section of r's own feed."""
     if not r.get("mapped") or r.get("combo") or not r.get("price"):
         return False
     if r.get("kind") not in p["kinds"]:
         return False
-    if r["src"] not in p["sources"]:
+    if r["feed"] not in FEEDS:
         return False
     if r.get("startTs") and r.get("firstTs") and r["firstTs"] >= r["startTs"]:
         return False
-    if r["src"] == "kalshi_scanner":
+    if r["feed"] == KALSHI_FEED:
         if r.get("verdict") not in p["kalshi_verdicts"]:
             return False
     else:
@@ -223,7 +250,7 @@ def evaluate(rows, feats, p, cut_ts):
             continue
         if not eligible(r, feats[r["id"]], p):
             continue
-        key = (r["ticker"], r["side"], pt_day(r["firstTs"]))
+        key = (r["feed"], r["ticker"], r["side"], pt_day(r["firstTs"]))
         if key in seen:
             continue
         seen.add(key)
@@ -245,7 +272,7 @@ def describe(old, new):
     return "; ".join(parts) or "no change"
 
 
-def candidate_grid(cur, rows, feats, cut_ts):
+def candidate_grid(cur, rows, feats, cut_ts, feed):
     out = []
 
     def add(name, **ov):
@@ -253,14 +280,15 @@ def candidate_grid(cur, rows, feats, cut_ts):
         if c != cur and all(n != name for n, _ in out):
             out.append((name, c))
 
-    for s in (["kalshi_scanner", "polymarket_scanner"], ["kalshi_scanner"], ["polymarket_scanner"]):
-        add("sources_" + "+".join(x.split("_")[0] for x in s), sources=s)
-    for v in (["STRONG"], ["STRONG", "GOOD"], ["STRONG", "GOOD", "LEAN"]):
-        add("verdicts_" + "+".join(v), kalshi_verdicts=v)
-    add("golden_toggle", poly_require_golden=not cur["poly_require_golden"])
-    add("slate_only_toggle", poly_slate_only=not cur["poly_slate_only"])
-    for n in (1, 2, 3, 4):
-        add(f"min_backers_{n}", poly_min_backers=n)
+    # feed-specific rules only: a Kalshi Scanner candidate never touches Polymarket settings and vice versa
+    if feed == KALSHI_FEED:
+        for v in (["STRONG"], ["STRONG", "GOOD"], ["STRONG", "GOOD", "LEAN"]):
+            add("verdicts_" + "+".join(v), kalshi_verdicts=v)
+    else:
+        add("golden_toggle", poly_require_golden=not cur["poly_require_golden"])
+        add("slate_only_toggle", poly_slate_only=not cur["poly_slate_only"])
+        for n in (1, 2, 3, 4):
+            add(f"min_backers_{n}", poly_min_backers=n)
     for d in (-0.10, -0.05, 0.05, 0.10):
         lo = round(cur["min_price"] + d, 2)
         if 0.05 <= lo < cur["max_price"] - 0.05:
@@ -288,7 +316,7 @@ def candidate_grid(cur, rows, feats, cut_ts):
     for r in rows:
         if r.get("result") not in ("W", "L") or r["firstTs"] >= cut_ts or not eligible(r, feats[r["id"]], loose):
             continue
-        key = (r["ticker"], r["side"], pt_day(r["firstTs"]))
+        key = (r["feed"], r["ticker"], r["side"], pt_day(r["firstTs"]))
         if key in seen:
             continue
         seen.add(key)
@@ -328,12 +356,7 @@ def beats(cand, cur, bar):
 
 # ------------------------------------------------------------------ capper board
 
-def capper_board(book, picks, now):
-    names = {}
-    for r in picks.values():
-        for b in r.get("backers") or []:
-            if b[1]:
-                names[b[0]] = b[1]
+def capper_board(book, names, now, feed):
     board = []
     for w, d in book.s.items():
         sc, n = book.score(w)
@@ -344,7 +367,7 @@ def capper_board(book, picks, now):
         if pinned and st == "skip":
             st = "watch"; note = "Pinned: the learner would bench, but benching pinned cappers needs Noel's OK"
         roi = d["sum"] / d["n"] if d["n"] else 0
-        board.append({"wallet": w, "name": names.get(w) or d["name"] or PINNED.get(w) or w[:10], "n": d["n"], "w": d["w"],
+        board.append({"feed": feed, "wallet": w, "name": names.get(w) or d["name"] or PINNED.get(w) or w[:10], "n": d["n"], "w": d["w"],
                       "l": d["n"] - d["w"], "wr": round(100 * d["w"] / d["n"], 1) if d["n"] else None,
                       "roi": round(100 * roi, 1), "score": round(100 * sc, 2), "form": form,
                       "recentRoi": round(100 * rr, 1) if rr is not None else None, "list": st, "pinned": pinned, "note": note})
@@ -358,26 +381,15 @@ def capper_board(book, picks, now):
 
 # ------------------------------------------------------------------ main
 
-def main():
-    now = now_ts()
-    picks = load_picks()
-    medians = load_wallet_medians()
-    if medians:
-        save_json(path("wallet_medians.json"), medians, indent=None)
-    rows, feats, book = build_features(picks, medians)
-    cfg = load_json(path("strategy_config.json"), None)
-    if cfg is None:
-        cfg = {"version": 1, "created_ts": now, "updated_ts": now, "updated_at_pt": pt_str(now), "params": DEFAULT_PARAMS,
-               "loose_bar_start_ts": now, "reason": "Seed rules: Kalshi Scanner STRONG+GOOD, Polymarket Scanner Golden picks, skip picks led by a skip-list capper, 30–80¢, moneylines/spreads/totals."}
-    params = {**DEFAULT_PARAMS, **cfg["params"]}
-    loose = now < cfg.get("loose_bar_start_ts", now) + LOOSE_DAYS * 86400 or cfg.get("loose_bar_extended")
-    bar = LOOSE_BAR if loose else NORMAL_BAR
+def learn_feed(feed, rows_all, feats, fcfg, flog, bar, now, shared):
+    """One feed's whole learning step. Touches only this feed's rows, settings, versions."""
+    params = {**FEED_DEFAULTS[feed], **{k: v for k, v in fcfg["params"].items() if k in FEED_DEFAULTS[feed]}}
     lookback = now - LOOKBACK_DAYS * 86400
-    rows = [r for r in rows if (r.get("firstTs") or 0) >= lookback or not r.get("result")]
+    rows = [r for r in rows_all if r["feed"] == feed and ((r.get("firstTs") or 0) >= lookback or not r.get("result"))]
     settled = [r for r in rows if r.get("result") in ("W", "L") and r.get("mapped")]
     cut_ts = settled[int(len(settled) * 0.70)]["firstTs"] if settled else now
     cur_m = evaluate(rows, feats, params, cut_ts)
-    grid = candidate_grid(params, rows, feats, cut_ts)
+    grid = candidate_grid(params, rows, feats, cut_ts, feed)
     results = [(n, c, evaluate(rows, feats, c, cut_ts)) for n, c in grid]
     results.sort(key=lambda x: (-x[2]["val"]["net_pnl"], -x[2]["overall"]["net_pnl"], x[2]["overall"]["max_drawdown_pct"]))
     # two-step combos of the best single tweaks (still a bounded change per version)
@@ -389,15 +401,13 @@ def main():
             for key, val in top[k][1].items():
                 if val != params.get(key):
                     c[key] = val
-            name = f"{top[i][0]}+{top[k][0]}"
-            combos.append((name, c, evaluate(rows, feats, c, cut_ts)))
+            combos.append((f"{top[i][0]}+{top[k][0]}", c, evaluate(rows, feats, c, cut_ts)))
     grid_n = len(grid) + len(combos)
     results = sorted(results + combos, key=lambda x: (-x[2]["val"]["net_pnl"], -x[2]["overall"]["net_pnl"], x[2]["overall"]["max_drawdown_pct"]))
-    # prefer candidates that clear the bar, ranked by unseen P&L
     results.sort(key=lambda x: (not beats(x[2], cur_m, bar)[0],))
     promoted = None
     reason = ""
-    last_change = cfg.get("updated_ts", 0) if cfg.get("version", 1) > 1 else 0
+    last_change = fcfg.get("updated_ts", 0) if fcfg.get("version", 1) > 1 else 0
     if now - last_change < 55 * 60:
         reason = "a version already changed within the last hour"
     else:
@@ -407,46 +417,83 @@ def main():
                 promoted = (n, c, m, why); break
             if not reason:
                 reason = f"best candidate {n}: {why}"
-    log = load_json(path("learning_log.json"), {"runs": [], "versions": []})
-    if not log["versions"]:
-        log["versions"].append({"version": 1, "t_pt": pt_str(cfg["created_ts"]), "ts": cfg["created_ts"], "change": "seed rules", "reason": cfg["reason"], "bar": bar["name"], "metrics": cur_m})
+    if not flog["versions"]:
+        flog["versions"].append({"feed": feed, "version": 1, "t_pt": pt_str(fcfg["created_ts"]), "ts": fcfg["created_ts"],
+                                 "change": "seed rules", "reason": fcfg["reason"], "bar": bar["name"], "metrics": cur_m})
     if promoted:
         n, c, m, why = promoted
-        cfg["version"] += 1
-        cfg["params"] = c
-        cfg["updated_ts"] = now; cfg["updated_at_pt"] = pt_str(now)
-        cfg["reason"] = f"{n}: {describe(params, c)} — {why}"
-        cfg["metrics"] = m
-        log["versions"].append({"version": cfg["version"], "t_pt": pt_str(now), "ts": now, "change": describe(params, c),
-                                "candidate": n, "reason": why, "bar": bar["name"], "metrics": m})
+        fcfg["version"] += 1
+        fcfg["params"] = c
+        fcfg["updated_ts"] = now; fcfg["updated_at_pt"] = pt_str(now)
+        fcfg["reason"] = f"{n}: {describe(params, c)} — {why}"
+        fcfg["metrics"] = m
+        flog["versions"].append({"feed": feed, "version": fcfg["version"], "t_pt": pt_str(now), "ts": now, "change": describe(params, c),
+                                 "candidate": n, "reason": why, "bar": bar["name"], "metrics": m})
     else:
-        cfg["metrics"] = cur_m
+        fcfg["params"] = params
+        fcfg["metrics"] = cur_m
+    fcfg["feed"] = feed
+    fcfg["bar"] = bar["name"]
+    fcfg["last_run_pt"] = pt_str(now); fcfg["last_run_ts"] = now
+    note = f"Promoted v{fcfg['version']}: {fcfg['reason']}" if promoted else f"Kept v{fcfg['version']}: {reason}"
+    unm = sum(1 for r in rows_all if r["feed"] == feed and not r.get("mapped") and r.get("result"))
+    flog["runs"].append({"feed": feed, "t_pt": pt_str(now), "ts": now, "version": fcfg["version"], "bar": bar["name"],
+                         "rows": len(rows), "settledMapped": len(settled), "trainingOnlySettled": unm,
+                         "candidates": grid_n, "current": cur_m,
+                         "best": {"name": results[0][0], "metrics": results[0][2]} if results else None,
+                         "promoted": promoted[0] if promoted else None, "note": note})
+    flog["runs"] = flog["runs"][-100:]
+    print(f"[{FEED_LABEL[feed]}] {note}")
+    print("  current:", json.dumps(cur_m["overall"]), "val:", json.dumps(cur_m["val"]))
+    for n, c, m in results[:5]:
+        print(f"  {n:28s} val {m['val']['net_pnl']:+8.2f} ({m['val']['trade_count']})  all {m['overall']['net_pnl']:+8.2f} ({m['overall']['trade_count']}) dd {m['overall']['max_drawdown_pct']}")
+    return bool(promoted)
+
+
+def migrate_log(log):
+    """Old combined log -> per-feed sections (old rows kept under feeds.polymarket_scanner, flagged preSplit)."""
+    if "feeds" in log:
+        for f in FEEDS:
+            log["feeds"].setdefault(f, {"versions": [], "runs": []})
+        return log
+    new = {"feeds": {f: {"versions": [], "runs": []} for f in FEEDS}, "preSplitRuns": (log.get("runs") or [])[-48:]}
+    for v in log.get("versions") or []:
+        v = {**v, "feed": POLY_FEED, "preSplit": True}
+        new["feeds"][POLY_FEED]["versions"].append(v)
+    return new
+
+
+def main():
+    now = now_ts()
+    picks = load_picks()
+    medians = load_wallet_medians()
+    if medians:
+        save_json(path("wallet_medians.json"), medians, indent=None)
+    rows, feats, books, names = build_features(picks, medians)
+    cfg = load_feed_cfgs(now, save=False)
+    loose = now < cfg.get("loose_bar_start_ts", now) + LOOSE_DAYS * 86400 or cfg.get("loose_bar_extended")
+    bar = LOOSE_BAR if loose else NORMAL_BAR
+    log = migrate_log(load_json(path("learning_log.json"), {"runs": [], "versions": []}))
+    promoted = {}
+    for feed in FEEDS:
+        promoted[feed] = learn_feed(feed, rows, feats, cfg["feeds"][feed], log["feeds"][feed], bar, now, cfg)
     cfg["bar"] = bar["name"]
     cfg["loose_bar_ends_pt"] = pt_str(cfg.get("loose_bar_start_ts", now) + LOOSE_DAYS * 86400)
     cfg["last_run_pt"] = pt_str(now); cfg["last_run_ts"] = now
     save_json(path("strategy_config.json"), cfg)
-    board = capper_board(book, picks, now)
-    unm = sum(1 for r in picks.values() if not r.get("mapped") and r.get("result"))
-    log["runs"].append({"t_pt": pt_str(now), "ts": now, "version": cfg["version"], "bar": bar["name"],
-                        "rows": len(rows), "settledMapped": len(settled), "trainingOnlySettled": unm,
-                        "candidates": grid_n, "current": cur_m,
-                        "best": {"name": results[0][0], "metrics": results[0][2]} if results else None,
-                        "promoted": promoted[0] if promoted else None,
-                        "note": (f"Promoted v{cfg['version']}: {cfg['reason']}" if promoted else f"Kept v{cfg['version']}: {reason}")})
-    log["runs"] = log["runs"][-200:]
     log["updated_pt"] = pt_str(now)
     save_json(path("learning_log.json"), log)
-    lists = {"copy": [b["wallet"] for b in board if b["list"] == "copy"], "skip": [b["wallet"] for b in board if b["list"] == "skip"]}
-    save_json(path("cappers.json"), {"updated_pt": pt_str(now), "ts": now, "prior_pct": round(100 * book.prior, 2),
-                                    "shrinkK": SHRINK_K, "copyMinN": COPY_MIN_N, "counts": {k: len(v) for k, v in lists.items()},
-                                    "lists": lists, "board": board[:400]}, indent=None)
+    out = {"updated_pt": pt_str(now), "ts": now, "shrinkK": SHRINK_K, "copyMinN": COPY_MIN_N, "feeds": {}}
+    for feed in FEEDS:
+        board = capper_board(books[feed], names, now, feed)
+        lists = {"copy": [b["wallet"] for b in board if b["list"] == "copy"], "skip": [b["wallet"] for b in board if b["list"] == "skip"]}
+        out["feeds"][feed] = {"feed": feed, "prior_pct": round(100 * books[feed].prior, 2), "scored": len(board),
+                              "counts": {k: len(v) for k, v in lists.items()}, "lists": lists, "board": board[:400]}
+    save_json(path("cappers.json"), out, indent=None)
     st = load_json(path("status.json"), {})
-    st["learner"] = {"lastRun": pt_str(now), "ts": now, "version": cfg["version"], "promoted": bool(promoted)}
+    st["learner"] = {"lastRun": pt_str(now), "ts": now, "versions": {f: cfg["feeds"][f]["version"] for f in FEEDS},
+                     "promoted": {f: promoted[f] for f in FEEDS}}
     save_json(path("status.json"), st)
-    print(log["runs"][-1]["note"])
-    print("current:", json.dumps(cur_m["overall"]), "val:", json.dumps(cur_m["val"]))
-    for n, c, m in results[:8]:
-        print(f"  {n:28s} val {m['val']['net_pnl']:+8.2f} ({m['val']['trade_count']})  all {m['overall']['net_pnl']:+8.2f} ({m['overall']['trade_count']}) dd {m['overall']['max_drawdown_pct']}")
 
 
 if __name__ == "__main__":

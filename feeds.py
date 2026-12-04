@@ -33,6 +33,7 @@ def whale_row(p: dict, seen_ts: int, backfilled: bool) -> dict | None:
     return {
         "id": "pm|" + pid,
         "src": "polymarket_scanner",
+        "feed": "polymarket_scanner",
         "tab": p.get("tier") or "feed",
         "verdict": "GOLDEN" if golden else (p.get("tier") or "feed").upper(),
         "golden": golden,
@@ -70,6 +71,7 @@ def precision_rec_row(key: str, r: dict, backfilled: bool) -> dict | None:
     return {
         "id": f"ks|{pt_day(r['firstTs'])}|{tk}|{side}",
         "src": "kalshi_scanner",
+        "feed": "kalshi_scanner",
         "tab": r.get("lane") or "",
         "verdict": (r.get("verdict") or "").upper(),
         "golden": False,
