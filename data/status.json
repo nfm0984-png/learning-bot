@@ -15,11 +15,11 @@
   "paperMisses": 0
  },
  "grader": {
-  "lastRun": "Dec 4, 2026, 10:16 AM PT",
-  "ts": 1796408191,
-  "picksSettled": 11,
+  "lastRun": "Dec 4, 2026, 11:31 AM PT",
+  "ts": 1796412665,
+  "picksSettled": 1,
   "tradesSettled": 0,
-  "queried": 13
+  "queried": 3
  },
  "learner": {
   "lastRun": "Dec 4, 2026, 10:41 AM PT",
