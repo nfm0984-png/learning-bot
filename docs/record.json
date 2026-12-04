@@ -1,0 +1,55 @@
+{
+ "source": "learning-bot",
+ "generatedPt": "Dec 4, 2026, 8:25 AM PT",
+ "generatedTs": 1796401518,
+ "freshStartTs": 1796400900,
+ "freshStartPt": "Dec 4, 2026, 8:15 AM PT",
+ "unit": "$4 paper per passed pick",
+ "trial": {
+  "startPt": "Dec 4, 2026, 8:15 AM PT",
+  "endPt": "Dec 6, 2026, 8:15 AM PT",
+  "status": "Running",
+  "passed": 0,
+  "total": 6
+ },
+ "feeds": {
+  "kalshi_scanner": {
+   "label": "Kalshi Scanner",
+   "screened": 0,
+   "passed": 0,
+   "skipped": 0,
+   "topSkip": null,
+   "w": 0,
+   "l": 0,
+   "open": 0,
+   "pnl": 0,
+   "fills": 0,
+   "misses": 0,
+   "winRate": null,
+   "version": 1
+  },
+  "polymarket_scanner": {
+   "label": "Polymarket Scanner",
+   "screened": 0,
+   "passed": 0,
+   "skipped": 0,
+   "topSkip": null,
+   "w": 0,
+   "l": 0,
+   "open": 0,
+   "pnl": 0,
+   "fills": 0,
+   "misses": 0,
+   "winRate": null,
+   "version": 1
+  }
+ },
+ "combined": {
+  "w": 0,
+  "l": 0,
+  "open": 0,
+  "pnl": 0,
+  "fills": 0,
+  "misses": 0
+ }
+}

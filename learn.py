@@ -4,9 +4,10 @@ TWO SEPARATE FEEDS. The Kalshi Scanner feed and the Polymarket Scanner feed are 
 merged. Each feed has its own capper board (scored only on that feed's own pick results),
 its own settings section (strategy_config.json -> feeds.<feed>), its own candidate grid,
 its own promotion decision and its own version number. Neither feed's results train the
-other's rules or scores. The only cross-feed lookup is backer IDENTITY: Kalshi Scanner
-picks carry no wallet names, so for the same ticker+side we read the wallet names (and
-stake size) from the Polymarket Scanner's public data. Results and scores never cross.
+other's rules or scores. FRESH START (Dec 4, 2026, 8:15 AM PT): there are no cross-feed
+lookups at all. Kalshi Scanner picks carry no wallet names, so the Kalshi learner uses only
+Kalshi-feed fields (verdict, agree count, price, market type, league, timing). Nothing first
+seen before 8:15 AM PT is used (no seed, no inherited capper books or settings).
 
 1. Rebuild capper scores walk-forward (only results known before each pick),
    shrunk toward the average for small samples, with Hot/Cooling/Cold form.
@@ -23,7 +24,7 @@ import copy
 import json
 from collections import defaultdict, deque
 
-from lib import (FEED_DEFAULTS, FEEDS, FEED_LABEL, KALSHI_FEED, POLY_FEED, load_feed_cfgs, SHRINK_K, COPY_MIN_N, COPY_SCORE, SKIP_SCORE, RECENT_N, RECENT_DAYS,
+from lib import (FRESH_START_TS, FRESH_START_PT, FEED_DEFAULTS, FEEDS, FEED_LABEL, KALSHI_FEED, POLY_FEED, load_feed_cfgs, SHRINK_K, COPY_MIN_N, COPY_SCORE, SKIP_SCORE, RECENT_N, RECENT_DAYS,
                  SLIP_LIMIT, BACKFILL_SLIP, load_picks, load_json, save_json, path, now_ts, pt_str,
                  pt_day, trade_pnl, http_json, RAW_WHALE)
 
@@ -88,13 +89,18 @@ class CapperBook:
         return "watch"
 
 
-def load_wallet_medians():
-    try:
-        d = http_json(RAW_WHALE + "/scanner/backfill.json", timeout=120)
-        return {w: v.get("med") for w, v in (d.get("wallets") or {}).items() if v.get("med")}
-    except Exception as e:  # noqa: BLE001
-        print("wallet medians unavailable:", e)
-        return load_json(path("wallet_medians.json"), {})
+def load_wallet_medians(picks=None):
+    """Each wallet's usual stake, from Polymarket Scanner picks first seen since the fresh start
+    only (own feed, no outside backfill). Needs 3+ stakes per wallet; used for the bet-size filter."""
+    import statistics
+    stakes = defaultdict(list)
+    for r in (picks or {}).values():
+        if r.get("feed") != POLY_FEED or r.get("backfilled") or (r.get("firstTs") or 0) < FRESH_START_TS:
+            continue
+        for b in r.get("backers") or []:
+            if b[0] and b[2]:
+                stakes[b[0]].append(float(b[2]))
+    return {w: round(statistics.median(v), 2) for w, v in stakes.items() if len(v) >= 3}
 
 
 def build_features(picks, medians):
@@ -104,27 +110,19 @@ def build_features(picks, medians):
     scored against its own feed's book, and a book only learns from its own feed's results.
     """
     rows = sorted(picks.values(), key=lambda r: (r.get("firstTs") or 0, r["id"]))
-    # Backer identity lookup (wallet, name, stake) from Polymarket Scanner public data.
-    # Identity only: no results or scores come from here.
-    ident = {}
     names = {}
     for r in rows:
         for b in r.get("backers") or []:
             if b[1]:
                 names[b[0]] = b[1]
-        if r["src"] == POLY_FEED and r.get("mapped"):
-            k = (r["ticker"], r["side"])
-            if len(r.get("backers") or []) > len(ident.get(k, [])):
-                ident[k] = [[b[0], b[1], b[2]] for b in r["backers"]]
     feats, books = {}, {}
     for feed in FEEDS:
-        frows = [r for r in rows if r["feed"] == feed]
+        frows = [r for r in rows if r["feed"] == feed and not r.get("backfilled")
+                 and (r.get("firstTs") or 0) >= FRESH_START_TS]
 
         def backers_of(r, feed=feed):
-            own = r.get("backers") or []
-            if own or feed != KALSHI_FEED:
-                return own
-            return ident.get((r.get("ticker"), r.get("side")), [])
+            # own feed's backers only (Kalshi Scanner rows have none; no lookup from the other feed)
+            return r.get("backers") or []
 
         settled = [r for r in frows if r.get("result") in ("W", "L") and r.get("price")]
         all_units = [unit(r["price"], r["result"] == "W") for r in settled]
@@ -175,43 +173,56 @@ def build_features(picks, medians):
 
 # ------------------------------------------------------------------ rule evaluation
 
-def eligible(r, f, p):
-    """p is the settings section of r's own feed."""
-    if not r.get("mapped") or r.get("combo") or not r.get("price"):
-        return False
+def screen(r, f, p):
+    """Pre-screen one pick against its own feed's settings p. Returns (passed, reason)."""
+    if (r.get("firstTs") or 0) < FRESH_START_TS:
+        return False, "first seen before the fresh start"
+    if not r.get("mapped"):
+        return False, "no Kalshi market (training only)"
+    if r.get("combo"):
+        return False, "combo (not traded)"
+    if not r.get("price"):
+        return False, "no price"
     if r.get("kind") not in p["kinds"]:
-        return False
+        return False, f"market type {r.get('kind')} not allowed"
     if r["feed"] not in FEEDS:
-        return False
+        return False, "unknown feed"
     if r.get("startTs") and r.get("firstTs") and r["firstTs"] >= r["startTs"]:
-        return False
+        return False, "game already started"
     if r["feed"] == KALSHI_FEED:
         if r.get("verdict") not in p["kalshi_verdicts"]:
-            return False
+            return False, f"verdict {r.get('verdict') or '?'} not in {'+'.join(p['kalshi_verdicts'])}"
+        if p.get("kalshi_min_agree") and (r.get("nb") or 0) < p["kalshi_min_agree"]:
+            return False, f"agree count {r.get('nb') or 0} under {p['kalshi_min_agree']}"
     else:
         if (r.get("nb") or 0) < p["poly_min_backers"]:
-            return False
+            return False, f"{r.get('nb') or 0} backer(s), need {p['poly_min_backers']}"
         if p["poly_require_golden"] and not r.get("golden"):
-            return False
+            return False, "not Golden"
         if p["poly_slate_only"] and not r.get("onSlate"):
-            return False
+            return False, "not on the slate"
     if not (p["min_price"] <= r["price"] <= p["max_price"]):
-        return False
+        return False, f"price {r['price']*100:.0f}¢ outside {p['min_price']*100:.0f}–{p['max_price']*100:.0f}¢"
     if p.get("min_cap_score") is not None:
         if f.get("cap") is None or f["cap"] < p["min_cap_score"]:
-            return False
+            return False, "capper score under the minimum"
     if p.get("require_copy_backer") and not f.get("copy"):
-        return False
+        return False, "no copy-list capper"
     if p.get("exclude_skip_top") and f.get("topSkip"):
-        return False
+        return False, "led by a skip-list capper"
     if p.get("min_stake_ratio") and (f.get("ratio") or 0) < p["min_stake_ratio"]:
-        return False
+        return False, f"bet size {f.get('ratio') or 0:.1f}× usual, need {p['min_stake_ratio']:.1f}×"
     if p.get("max_hours_before") and r.get("startTs") and r.get("firstTs"):
         if (r["startTs"] - r["firstTs"]) / 3600 > p["max_hours_before"]:
-            return False
+            return False, f"more than {p['max_hours_before']}h before the game"
     if r.get("league") in (p.get("blocked_leagues") or []):
-        return False
-    return True
+        return False, f"league {r.get('league')} blocked"
+    return True, "passed"
+
+
+def eligible(r, f, p):
+    """p is the settings section of r's own feed."""
+    return screen(r, f, p)[0]
 
 
 def fill_for(r):
@@ -284,6 +295,8 @@ def candidate_grid(cur, rows, feats, cut_ts, feed):
     if feed == KALSHI_FEED:
         for v in (["STRONG"], ["STRONG", "GOOD"], ["STRONG", "GOOD", "LEAN"]):
             add("verdicts_" + "+".join(v), kalshi_verdicts=v)
+        for n in (0, 1, 2, 3):
+            add(f"min_agree_{n}", kalshi_min_agree=n)
     else:
         add("golden_toggle", poly_require_golden=not cur["poly_require_golden"])
         add("slate_only_toggle", poly_slate_only=not cur["poly_slate_only"])
@@ -385,7 +398,8 @@ def learn_feed(feed, rows_all, feats, fcfg, flog, bar, now, shared):
     """One feed's whole learning step. Touches only this feed's rows, settings, versions."""
     params = {**FEED_DEFAULTS[feed], **{k: v for k, v in fcfg["params"].items() if k in FEED_DEFAULTS[feed]}}
     lookback = now - LOOKBACK_DAYS * 86400
-    rows = [r for r in rows_all if r["feed"] == feed and ((r.get("firstTs") or 0) >= lookback or not r.get("result"))]
+    lookback = max(lookback, FRESH_START_TS)  # fresh start: nothing before 8:15 AM PT Dec 4
+    rows = [r for r in rows_all if r["feed"] == feed and not r.get("backfilled") and (r.get("firstTs") or 0) >= lookback]
     settled = [r for r in rows if r.get("result") in ("W", "L") and r.get("mapped")]
     cut_ts = settled[int(len(settled) * 0.70)]["firstTs"] if settled else now
     cur_m = evaluate(rows, feats, params, cut_ts)
@@ -451,7 +465,10 @@ def learn_feed(feed, rows_all, feats, fcfg, flog, bar, now, shared):
 
 
 def migrate_log(log):
-    """Old combined log -> per-feed sections (old rows kept under feeds.polymarket_scanner, flagged preSplit)."""
+    """Per-feed learning log. Fresh start: a log from before 8:15 AM PT Dec 4 is replaced (kept only in the backup)."""
+    if log.get("fresh_start_ts") != FRESH_START_TS:
+        return {"fresh_start_ts": FRESH_START_TS, "fresh_start_pt": FRESH_START_PT,
+                "feeds": {f: {"versions": [], "runs": []} for f in FEEDS}}
     if "feeds" in log:
         for f in FEEDS:
             log["feeds"].setdefault(f, {"versions": [], "runs": []})
@@ -466,9 +483,8 @@ def migrate_log(log):
 def main():
     now = now_ts()
     picks = load_picks()
-    medians = load_wallet_medians()
-    if medians:
-        save_json(path("wallet_medians.json"), medians, indent=None)
+    medians = load_wallet_medians(picks)
+    save_json(path("wallet_medians.json"), medians, indent=None)
     rows, feats, books, names = build_features(picks, medians)
     cfg = load_feed_cfgs(now, save=False)
     loose = now < cfg.get("loose_bar_start_ts", now) + LOOSE_DAYS * 86400 or cfg.get("loose_bar_extended")

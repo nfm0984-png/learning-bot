@@ -27,11 +27,12 @@
   $('#refresh').onclick=load;
   setInterval(load,60000);
 
+  function wireScreen(){document.querySelectorAll('#scr-toggle button').forEach(x=>x.onclick=()=>{scrFeed=x.dataset.f;renderPick();wireScreen();});}
   function stat(l,v,s,k){return `<div class="stat"><div class="l">${l}</div><div class="v ${k||''}">${v}</div><div class="s">${s||''}</div></div>`}
 
   function render(){
     $('#updated').textContent='Data built '+D.generatedPt;
-    renderPick(); renderCappers(); renderLearner(); renderLive(); renderControls();
+    renderPick(); renderCappers(); renderLearner(); renderLive(); renderControls(); wireScreen();
   }
 
   function splitTable(by,title){
@@ -49,7 +50,24 @@
       <div class="muted small" style="margin-top:4px">Half time elapsed, half pass marks. It never goes live by itself: passing only unlocks your approval.</div>
       <ul class="checks">${T.checks.map(x=>`<li><span>${x.ok?'✅':'⬜'} ${esc(x.name)}</span><b class="${x.ok?'g':''}">${esc(x.value)}</b></li>`).join('')}</ul>
       ${splitTable(T.byFeed,'Trial record by feed (combined total is what the pass marks judge)')}
-      <div class="small muted" style="margin-top:8px">The pass marks above are judged on the <b>combined</b> paper book; the split below is for information. Trial counts only real-time paper trades that map to Kalshi. Backfilled history and Polymarket-only picks train the learner but never count here.</div></div>`;
+      <div class="small muted" style="margin-top:8px">The pass marks above are judged on the <b>combined</b> paper book; the split below is for information. Trial counts only real-time paper trades placed since the fresh start (Dec 4, 8:15 AM PT) that map to Kalshi. Polymarket-only picks train the Polymarket learner but never count here.</div></div>`;
+  }
+
+  function freshBanner(){
+    const FS=D.freshStart; if(!FS) return '';
+    return `<div class="card" style="border-left:4px solid #10B981"><h2>Fresh start since ${esc(FS.pt.replace(', 2026',''))}</h2><p class="muted small">Both feeds restarted from scratch: v1 default rules, empty capper boards, empty paper record, and a new 48-hour trial clock. Each feed learns only from picks it screens from its own feed from then on. No seed history and no cross-feed lookups. Still paper only, with no Kalshi key.</p></div>`;
+  }
+  let scrFeed='kalshi_scanner';
+  function screenCard(){
+    const S=(D.screening||{}).feeds||{}; const X=S[scrFeed]||{screened:0,passed:0,skipped:0,reasons:[],entries:[]};
+    const tg=`<div class="filters" id="scr-toggle">${FEEDS.map(f=>`<button data-f="${f}" class="${f===scrFeed?'on':''}">${esc(srcName(f))} (${(S[f]||{}).screened||0})</button>`).join('')}</div>`;
+    return `<div class="card"><h2>Pre-screening log · ${feedTag(scrFeed)}</h2>
+      <p class="muted small">Every pick this feed published since the fresh start, checked against this feed's own current rules. Passed picks become $${D.stake.toFixed(0)} paper trades if the live ask is within the fill limit.</p>${tg}
+      <div class="stats">${stat('Screened',X.screened,'picks seen')}${stat('Passed',X.passed,'sent to paper','g')}${stat('Skipped',X.skipped,'with reason','r')}</div>
+      ${X.reasons&&X.reasons.length?`<h3>Top skip reasons</h3><div class="scroll"><table><tbody>${X.reasons.map(r=>`<tr><td>${esc(r.reason)}</td><td>${r.n}</td></tr>`).join('')}</tbody></table></div>`:''}
+      <h3>Latest picks screened</h3><div class="scroll"><table><thead><tr><th>When</th><th>Pick</th><th>Price</th><th>Verdict</th><th>Result</th><th>Reason</th></tr></thead><tbody>
+      ${(X.entries||[]).length?X.entries.slice(0,60).map(e=>`<tr><td class="small">${esc((e.tsPt||'').replace(', 2026',''))}</td><td>${esc(e.label||'')}<div class="muted small">${esc(e.game||'')}</div></td><td>${c(e.price)}</td><td class="small">${esc(e.verdict||'')}</td><td>${e.pass?'<span class="g">passed</span>'+(e.filled===false?' <span class="muted small">(no fill)</span>':''):'<span class="r">skipped</span>'}</td><td class="small muted">${esc(e.reason||'')}</td></tr>`).join(''):'<tr><td colspan="6" class="muted">No picks screened on this feed yet.</td></tr>'}
+      </tbody></table></div></div>`;
   }
 
   function renderPick(){
@@ -68,8 +86,10 @@
         ${stat('Fill rate',B.attempts?Math.round(100*B.fills/B.attempts)+'%':'—',B.fills+' fills · '+B.misses+' misses')}
         ${stat('Rules',D.config?FEEDS.map(f=>'v'+D.config.feeds[f].version).join(' / '):'—','Kalshi Scanner / Polymarket Scanner')}
       </div>
+      ${freshBanner()}
       ${trialCard()}
-      <div class="card"><h2>Paper record by feed</h2><p class="muted small">Two separate feeds, never merged. If both scanners pick the same ticker and side, that is two separate $4 paper trades, each tagged with its own feed. All-time since the paper book started.</p>${splitTable(D.byFeed,'')}</div>
+      ${screenCard()}
+      <div class="card"><h2>Paper record by feed</h2><p class="muted small">Two separate feeds, never merged. If both scanners pick the same ticker and side, that is two separate $4 paper trades, each tagged with its own feed. Since the fresh start, Dec 4, 8:15 AM PT.</p>${splitTable(D.byFeed,'')}</div>
       <div class="card"><h2>Pick Trading paper trades</h2>
         <div class="filters">
           <select id="f-src">${['all','kalshi_scanner','polymarket_scanner'].map(v=>`<option value="${v}">${v==='all'?'Both feeds':srcName(v)}</option>`).join('')}</select>
@@ -102,8 +122,8 @@
     const b=(CF.board||[]).filter(x=>capFilter==='all'||x.list===capFilter||(capFilter==='hot'&&x.form==='Hot')||(capFilter==='pinned'&&x.pinned));
     const other=FEEDS.filter(f=>f!==capFeed)[0], OC=((D.cappers||{}).feeds||{})[other]||{};
     const how=capFeed==='kalshi_scanner'
-      ?'Scored <b>only on Kalshi Scanner picks</b> and how they settled. The Kalshi Scanner does not list wallets, so the backer names for each pick are looked up from the Polymarket Scanner\'s public data (identity only). No Polymarket results or scores are used here.'
-      :'Scored <b>only on Polymarket Scanner picks</b> (including training-only picks with no Kalshi market) and how they settled. No Kalshi Scanner results are used here.';
+      ?'Scored <b>only on Kalshi Scanner picks</b> and how they settled. The Kalshi Scanner does not list wallets, and since the fresh start nothing is looked up from the Polymarket Scanner, so this board stays empty. The Kalshi learner filters on Kalshi-feed fields instead (verdict, agree count, price, market type, league, timing).'
+      :'Scored <b>only on Polymarket Scanner picks</b> (including training-only picks with no Kalshi market) first seen since the fresh start, Dec 4, 8:15 AM PT, and how they settled. No Kalshi Scanner results and no older history are used here.';
     $('#tab-cappers').innerHTML=`${feedToggle(capFeed,'cap-toggle')}<div class="stats">${stat('Copy list',(CF.counts||{}).copy||0,'proven after fees','g')}${stat('Skip list',(CF.counts||{}).skip||0,'losing when copied','r')}${stat('Cappers scored',CF.scored==null?(CF.board||[]).length:CF.scored,'3+ settled picks on this feed')}${stat('Average (prior)',(CF.prior_pct==null?'—':CF.prior_pct+'%'),'small samples pulled toward this')}</div>
       <div class="card"><h2>${feedTag(capFeed)} capper board</h2>
       <p class="muted small" style="margin-bottom:6px">${how}</p>
@@ -122,19 +142,19 @@
     const BF=(D.counts.byFeed||{})[lrnFeed]||{};
     const p=(k,v)=>`<div>${k}</div><div>${esc(Array.isArray(v)?v.join(', ')||'none':(v==null?'off':v))}</div>`;
     const feedRules=lrnFeed==='kalshi_scanner'
-      ?p('Kalshi Scanner verdicts',P.kalshi_verdicts)
+      ?p('Kalshi Scanner verdicts',P.kalshi_verdicts)+p('Kalshi: min agree count',P.kalshi_min_agree||'off')
       :p('Polymarket: Golden only',P.poly_require_golden?'yes':'no')+p('Polymarket: on public slate only',P.poly_slate_only?'yes':'no')+p('Polymarket: min backers',P.poly_min_backers);
     $('#tab-learner').innerHTML=`${feedToggle(lrnFeed,'lrn-toggle')}
       <div class="stats">${FEEDS.map(f=>stat(srcName(f)+' rules','v'+((CFG.feeds[f]||{}).version||1),esc((CFG.feeds[f]||{}).updated_at_pt||''))).join('')}${stat('Promotion bar',esc(CFG.bar||''),CFG.bar==='week-one loose'?'normal bar returns '+esc(CFG.loose_bar_ends_pt||''):'')}${stat('Last learn',esc((K.last_run_pt||'').replace(/, \d{4},/,',')),'hourly at :40')}${stat('History · '+srcName(lrnFeed),(BF.settled||0)+' settled','of '+(BF.total||0)+' picks on this feed')}</div>
-      <p class="muted small" style="margin:0 2px 10px">Each feed has its own settings, candidate tests, promotion decision and version number. Neither feed's results train the other's rules.${lrnFeed==='polymarket_scanner'&&K.preSplit?' This feed started from the settings that were in use before the split (v1–v2), now re-tested on Polymarket rows only.':''}</p>
+      <p class="muted small" style="margin:0 2px 10px">Each feed has its own settings, candidate tests, promotion decision and version number. Neither feed's results train the other's rules. Both restarted at v1 on Dec 4, 8:15 AM PT and learn only from their own picks since then, so samples are small at first: promotion needs 15+ replayed trades (5+ unseen) in week one.${lrnFeed==='polymarket_scanner'&&K.preSplit?' This feed started from the settings that were in use before the split (v1–v2), now re-tested on Polymarket rows only.':''}</p>
       <div class="card"><h2>${feedTag(lrnFeed)} current rules · v${K.version}</h2><p class="muted small" style="margin-bottom:8px">${esc(K.reason||'')}</p><div class="kv">
         ${feedRules}
         ${p('Price band',c(P.min_price)+' – '+c(P.max_price))}${p('Market types',P.kinds)}${p('Min best-capper score',P.min_cap_score==null?'off':(P.min_cap_score*100).toFixed(0)+'%')}${p('Needs a copy-list backer',P.require_copy_backer?'yes':'no')}${p('Skip if top backer is on skip list',P.exclude_skip_top?'yes':'no')}${p('Min stake vs usual',P.min_stake_ratio?P.min_stake_ratio+'×':'off')}${p('Max hours before start',P.max_hours_before)}${p('Blocked leagues',P.blocked_leagues)}
         ${p('Fixed (never learned)','$'+D.stake+' paper stake · fill ≤ signal + 2¢ and ≤ max pay · one trade per feed+ticker+side+day · no combos, no props')}
       </div>
-      <h3>Replay of this feed's current rules (last 14 days; tune = oldest 70%, unseen = newest 30%)</h3>
+      <h3>Replay of this feed's current rules (since the fresh start; tune = oldest 70%, unseen = newest 30%)</h3>
       <div class="scroll"><table><thead><tr><th></th><th>Trades</th><th>W–L</th><th>Win %</th><th>P&L</th><th>Drawdown</th></tr></thead><tbody>${mrow('Tune',M.train)}${mrow('Unseen',M.val)}${mrow('Overall',M.overall)}</tbody></table></div>
-      <p class="muted small">Replay uses backfilled history with estimated fills (signal + 1¢) where no live ask was saved, plus observed asks for picks collected live. Only ${esc(srcName(lrnFeed))} rows are replayed.</p></div>
+      <p class="muted small">Replay uses only picks collected live since the fresh start, with their observed asks. Only ${esc(srcName(lrnFeed))} rows are replayed.</p></div>
       <div class="card"><h2>${esc(srcName(lrnFeed))} version history</h2><div class="scroll"><table><thead><tr><th>Version</th><th>When</th><th>Change</th><th>Why</th><th>Bar</th></tr></thead><tbody>
       ${(FL.versions||[]).map(v=>`<tr><td><b>v${v.version}</b>${v.preSplit?' <span class="tag">pre-split</span>':''}</td><td class="small">${esc(v.t_pt)}</td><td class="small">${esc(v.change)}</td><td class="small muted">${esc(v.reason)}</td><td class="small">${esc(v.bar)}</td></tr>`).join('')}
       </tbody></table></div></div>
@@ -160,7 +180,7 @@
       ${row('Collector ('+esc(K.schedule.collector)+')',job('c',S.collector))}${row('Grader ('+esc(K.schedule.grader)+')',job('g',S.grader))}${row('Learner ('+esc(K.schedule.learner)+')',job('l',S.learner))}
       ${row('Picks stored',`${cnt.total} (${cnt.backfilled} backfilled, ${cnt.live} live)`)}${FEEDS.map(f=>{const x=cnt.byFeed[f];return row(esc(srcName(f))+' picks',`${x.total} (${x.live} live, ${x.backfilled} backfilled) · ${x.settled} graded`);}).join('')}
       ${row('Training-only (Polymarket Scanner, no Kalshi market)',`${cnt.byFeed.polymarket_scanner.trainingOnly} picks, ${cnt.byFeed.polymarket_scanner.trainingOnlySettled} graded. Train the Polymarket board only; never traded or counted in the trial.`)}
-      ${row('Seeded',`${esc(sd.seededAt||'')} from the scanners' git history`)}
+      ${row('Seed history',sd.dropped?'Dropped at the fresh start (Dec 4, 8:15 AM PT). Encrypted backup only, never read.':`${esc(sd.seededAt||'')} from the scanners' git history`)}
     </div></div>`;
   }
   load();

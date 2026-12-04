@@ -1,6 +1,7 @@
 {
- "startTs": 1796366160,
- "startPt": "Dec 3, 2026, 10:36 PM PT",
+ "startTs": 1796400900,
+ "startPt": "Dec 4, 2026, 8:15 AM PT",
  "hours": 48,
- "note": "Starts at the first collector run with the paper book live and no trading key on the bot."
+ "freshStart": true,
+ "note": "Trial clock restarted at the fresh start (Dec 4, 2026, 8:15 AM PT). Same pass marks. Paper only, no Kalshi key."
 }

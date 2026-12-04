@@ -28,6 +28,12 @@ TRADE_KINDS = ("moneyline", "spread", "total")
 BACKFILL_SLIP = 0.01  # estimated fill = signal + 1c for backfilled rows (no saved ask)
 TRIAL_HOURS = 48
 
+# Fresh start (Noel, Dec 4, 2026): both feeds restart from scratch at 8:15 AM PT. Nothing first
+# seen before this moment is used: no seed, no inherited capper books, no cross-feed lookups.
+# The pre-reset data is kept only as an encrypted backup in backup/2026-12-04/ (never read here).
+FRESH_START_TS = int(datetime(2026, 12, 4, 8, 15, tzinfo=ZoneInfo("America/Los_Angeles")).timestamp())
+FRESH_START_PT = "Dec 4, 2026, 8:15 AM PT"
+
 # Two separate feeds. They are never merged: every pick, paper trade, capper score and
 # learner record carries one of these tags, and each feed has its own settings and board.
 KALSHI_FEED = "kalshi_scanner"
@@ -220,12 +226,12 @@ _COMMON = {
 }
 # Seed rules, one set per feed (each feed's learner changes only its own set).
 FEED_DEFAULTS = {
-    KALSHI_FEED: {**_COMMON, "kalshi_verdicts": ["STRONG", "GOOD"]},
+    KALSHI_FEED: {**_COMMON, "kalshi_verdicts": ["STRONG", "GOOD"], "kalshi_min_agree": 0},
     POLY_FEED: {**_COMMON, "poly_require_golden": True, "poly_slate_only": False, "poly_min_backers": 1},
 }
 FEED_SEED_REASON = {
-    KALSHI_FEED: "Seed rules: Kalshi Scanner STRONG+GOOD picks, skip picks led by a skip-list capper, 30–80¢, moneylines/spreads/totals.",
-    POLY_FEED: "Seed rules: Polymarket Scanner Golden picks, skip picks led by a skip-list capper, 30–80¢, moneylines/spreads/totals.",
+    KALSHI_FEED: "Fresh start v1 defaults (Dec 4, 8:15 AM PT): Kalshi Scanner STRONG+GOOD picks, 30–80¢, moneylines/spreads/totals. Learns only from Kalshi Scanner picks screened from 8:15 AM PT on.",
+    POLY_FEED: "Fresh start v1 defaults (Dec 4, 8:15 AM PT): Polymarket Scanner Golden picks, skip picks led by a skip-list capper, 30–80¢, moneylines/spreads/totals. Learns only from Polymarket Scanner picks screened from 8:15 AM PT on.",
 }
 FEED_PARAM_KEYS = {f: set(FEED_DEFAULTS[f]) for f in FEEDS}
 
@@ -239,6 +245,14 @@ def load_feed_cfgs(now=None, save=True):
     """
     now = now or now_ts()
     cfg = load_json(path("strategy_config.json"), None)
+    if cfg and cfg.get("fresh_start_ts") != FRESH_START_TS:
+        cfg = None  # pre-reset settings are not carried over (backup only)
+    if cfg is None:
+        out = {"fresh_start_ts": FRESH_START_TS, "fresh_start_pt": FRESH_START_PT,
+               "loose_bar_start_ts": FRESH_START_TS, "feeds": {f: _fresh_cfg(f, FRESH_START_TS) for f in FEEDS}}
+        if save:
+            save_json(path("strategy_config.json"), out)
+        return out
     if cfg and "feeds" in cfg:
         for f in FEEDS:
             cfg["feeds"].setdefault(f, _fresh_cfg(f, now))

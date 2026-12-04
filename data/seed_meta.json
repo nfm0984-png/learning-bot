@@ -1,12 +1,5 @@
 {
- "seededAt": "Dec 3, 2026, 10:29 PM PT",
- "seededTs": 1796365742,
- "rows": 13374,
- "kalshiScanner": 48,
- "polymarketScanner": 13326,
- "polyMapped": 8754,
- "polyUnmapped": 4572,
- "settled": 7497,
- "whaleSnapshots": 162,
- "remoteTopUp": 353
+ "dropped": true,
+ "freshStartPt": "Dec 4, 2026, 8:15 AM PT",
+ "note": "The 13,374-pick seed was dropped at the fresh start. Neither feed uses any history from before 8:15 AM PT Dec 4 (encrypted backup only)."
 }

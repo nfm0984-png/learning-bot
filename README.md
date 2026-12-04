@@ -17,3 +17,13 @@ The Kalshi Scanner and the Polymarket Scanner are **two distinct feeds that are 
 - **Capper boards:** one per feed. The Kalshi board is scored **only on Kalshi Scanner picks' results**; the Polymarket board **only on Polymarket Scanner rows** (including training-only picks with no Kalshi market). Kalshi Scanner picks carry no wallet names, so for the same ticker+side the backer *identity* (wallet, name, stake size) is looked up from the Polymarket Scanner's public data. Only identity is borrowed; results and scores never cross feeds.
 - **Learner:** `data/strategy_config.json -> feeds.<feed>` holds separate settings, version and promotion decision per feed; `learning_log.json -> feeds.<feed>` holds each feed's versions and runs. Candidate grids are feed-specific (Kalshi: verdict sets; Polymarket: Golden, slate-only, min backers) plus shared price/market/hours/league/capper filters. Neither feed's data trains the other's rules. The old combined v1-v2 settings were carried over to the Polymarket feed (flagged `preSplit`) and the Kalshi feed started at its own v1.
 - **Trial:** unchanged clock and pass marks, judged on the combined paper book; the site also shows the per-feed split.
+
+## Fresh start (Dec 4, 2026, 8:15 AM PT)
+
+Both feeds restarted from scratch at **Dec 4, 2026, 8:15 AM PT**:
+
+- **No inherited data.** The 13,374-pick seed and every pick first seen before 8:15 AM PT were dropped (`data/pre_reset_keys.json` is only an exclusion list of their ids so they are never re-collected as new). Nothing is looked up across feeds: Kalshi Scanner picks have no backer names, so the Kalshi learner uses only Kalshi-feed fields (verdict, agree count, price, market type, league, timing). Wallet "usual stake" medians for the Polymarket bet-size filter are built only from Polymarket Scanner picks since the fresh start.
+- **Each feed:** v1 default rules, empty capper book, empty paper record, own pre-screening log (`data/screen_log.json`: every pick seen, passed/skipped + reason). Promotion rules unchanged (week-one loose bar from 8:15 AM PT); small samples mean no promotions until 15+ replayed trades.
+- **Trial clock:** Dec 4, 8:15 AM PT → Dec 6, 8:15 AM PT, same pass marks, paper only, no Kalshi key.
+- **Scoreboard feed:** `docs/record.json` (per-feed screening counts and paper W–L/P&L, no capper names).
+- **Backup:** the full pre-reset data is in `backup/2026-12-04/`, AES-256-GCM encrypted with the scanner passcode (same scheme as the scanners). It is not on the site and is never read by the jobs. Never delete it.

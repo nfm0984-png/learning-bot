@@ -2,7 +2,7 @@
 from collections import defaultdict
 from lib import FEEDS, FEED_LABEL, load_paper, load_json, save_json, path, load_picks, now_ts, pt_str, pt_day, DOCS, TRIAL_HOURS, PAPER_STAKE
 import os
-from lib import load_feed_cfgs
+from lib import load_feed_cfgs, FRESH_START_TS, FRESH_START_PT
 from learn import migrate_log
 
 PASS = {"min_wr": 60.0, "min_fill": 60.0, "max_slip_c": 2.0, "min_trades": 20, "max_day_share": 50.0}
@@ -90,16 +90,47 @@ def trial_summary(trades, trial, now):
             "avgSlip": round(slip, 2) if slip is not None else None, "byFeed": feed_split(tt), "days": {k: round(v, 2) for k, v in sorted(days.items())}}
 
 
+def screening_view(screen, trades):
+    """Per-feed pre-screening log: every pick seen since the fresh start, passed or skipped with the reason."""
+    out = {"updatedPt": screen.get("updatedPt"), "feeds": {}}
+    for f in FEEDS:
+        d = (screen.get("feeds") or {}).get(f) or {}
+        reasons = sorted((d.get("reasons") or {}).items(), key=lambda kv: -kv[1])
+        out["feeds"][f] = {"screened": d.get("screened", 0), "passed": d.get("passed", 0), "skipped": d.get("skipped", 0),
+                           "reasons": [{"reason": k, "n": v} for k, v in reasons[:12]],
+                           "entries": list(reversed((d.get("entries") or [])[-150:]))}
+    return out
+
+
+def public_record(out, cfg, now):
+    """Small public summary for the Scoreboard (no capper names): per-feed screening and paper record."""
+    rec = {"source": "learning-bot", "generatedPt": out["generatedPt"], "generatedTs": now,
+           "freshStartTs": FRESH_START_TS, "freshStartPt": FRESH_START_PT, "unit": f"${PAPER_STAKE:.0f} paper per passed pick",
+           "trial": {k: (out.get("trial") or {}).get(k) for k in ("startPt", "endPt", "status", "passed", "total")},
+           "feeds": {}}
+    for f in FEEDS:
+        sc = out["screening"]["feeds"][f]
+        b = out["byFeed"][f]
+        rec["feeds"][f] = {"label": FEED_LABEL[f], "screened": sc["screened"], "passed": sc["passed"], "skipped": sc["skipped"],
+                           "topSkip": sc["reasons"][0] if sc["reasons"] else None,
+                           "w": b["w"], "l": b["l"], "open": b["open"], "pnl": b["pnl"], "fills": b["fills"], "misses": b["misses"],
+                           "winRate": b["winRate"], "version": cfg["feeds"][f].get("version", 1)}
+    c = out["byFeed"]["combined"]
+    rec["combined"] = {"w": c["w"], "l": c["l"], "open": c["open"], "pnl": c["pnl"], "fills": c["fills"], "misses": c["misses"]}
+    return rec
+
+
 def main():
     now = now_ts()
     paper = load_paper()
-    trades = paper["trades"]
+    trades = [t for t in paper["trades"] if (t.get("ts") or 0) >= FRESH_START_TS]  # fresh start
     trial = load_json(path("trial.json"), None)
     cfg = load_feed_cfgs(save=False)
     log = migrate_log(load_json(path("learning_log.json"), {"runs": [], "versions": []}))
     cap = load_json(path("cappers.json"), {"feeds": {}})
     st = load_json(path("status.json"), {})
     seed = load_json(path("seed_meta.json"), {})
+    screen = load_json(path("screen_log.json"), {"feeds": {}})
     picks = load_picks()
 
     def cnt(rs):
@@ -131,12 +162,16 @@ def main():
         "cappers": {"updatedPt": cap.get("updated_pt"), "feeds": {f: {**{k: v for k, v in (cap.get("feeds", {}).get(f) or {}).items() if k not in ("board", "lists")},
                                                                  "board": ((cap.get("feeds", {}).get(f) or {}).get("board") or [])[:300]} for f in FEEDS}},
         "counts": counts, "seed": seed, "status": st,
+        "freshStart": {"ts": FRESH_START_TS, "pt": FRESH_START_PT,
+                       "text": "Fresh start since Dec 4, 8:15 AM PT. Each feed learns only from its own picks screened from then on."},
+        "screening": screening_view(screen, trades),
         "controls": {"mode": "PAPER ONLY", "liveTrading": "Locked: waiting for Noel's approval", "kalshiKey": "Not on this bot (by design)",
                      "orderPlacement": "None. No order code is wired in.", "paperStake": PAPER_STAKE,
                      "schedule": {"collector": "every 10 min", "grader": "hourly at :20", "learner": "hourly at :40"}},
     }
     os.makedirs(DOCS, exist_ok=True)
     save_json(os.path.join(DOCS, "data.json"), out, indent=None)
+    save_json(os.path.join(DOCS, "record.json"), public_record(out, cfg, now), indent=1)
     print("site data built")
 
 

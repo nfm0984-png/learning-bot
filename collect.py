@@ -5,16 +5,67 @@ No Kalshi key. No order placement. Paper only.
 """
 from __future__ import annotations
 
-from lib import (RAW_PRECISION, RAW_WHALE, SLIP_LIMIT, PAPER_STAKE, TRIAL_HOURS, load_picks, save_picks,
+import re
+from lib import (FRESH_START_TS, FRESH_START_PT, RAW_PRECISION, RAW_WHALE, SLIP_LIMIT, PAPER_STAKE, TRIAL_HOURS, load_picks, save_picks,
                  load_json, save_json, path, http_json, fetch_markets, side_ask, now_ts, pt_str, pt_day,
                  contracts_for, kalshi_fee, load_feed_cfgs, load_paper, FEED_DEFAULTS, FEEDS, FEED_LABEL, KALSHI_FEED, POLY_FEED)
 from feeds import whale_row, precision_slate_row, precision_rec_row
 import learn
 
+SCREEN_KEEP = 2000  # newest pre-screening entries kept per feed (totals are never trimmed)
+
+
+def fresh_reset(picks):
+    """Fresh start (Dec 4, 8:15 AM PT): drop every pick first seen before it (seed + old collects).
+    Their ids / Kalshi ticker+side keys go on an exclusion list so they are never re-collected
+    as if new. The dropped rows live only in the encrypted backup/2026-12-04/."""
+    pre = load_json(path("pre_reset_keys.json"), None)
+    old = [k for k, r in picks.items() if r.get("backfilled") or (r.get("firstTs") or 0) < FRESH_START_TS]
+    if pre is None:
+        pre = {"fresh_start_ts": FRESH_START_TS, "fresh_start_pt": FRESH_START_PT,
+               "note": "Exclusion list only (ids of picks first seen before the fresh start). No results or scores.",
+               "ids": [], "kalshiKeys": []}
+    ids, kk = set(pre["ids"]), set(pre["kalshiKeys"])
+    for k in old:
+        r = picks.pop(k)
+        ids.add(k)
+        if r.get("feed") == KALSHI_FEED and r.get("ticker"):
+            kk.add(f"{r['ticker']}|{r.get('side')}")
+    pre["ids"], pre["kalshiKeys"] = sorted(ids), sorted(kk)
+    if old or not __import__("os").path.exists(path("pre_reset_keys.json")):
+        save_json(path("pre_reset_keys.json"), pre, indent=None)
+    return ids, kk
+
+
+def reason_key(reason):
+    return re.sub(r"\d+(?:\.\d+)?", "#", reason or "")
+
+
+def log_screen(screen_log, r, passed, reason, now, extra=None):
+    f = screen_log["feeds"].setdefault(r["feed"], {"screened": 0, "passed": 0, "skipped": 0, "reasons": {}, "entries": []})
+    f["screened"] += 1
+    f["passed" if passed else "skipped"] += 1
+    if not passed:
+        k = reason_key(reason)
+        f["reasons"][k] = f["reasons"].get(k, 0) + 1
+    e = {"id": r["id"], "ts": now, "tsPt": pt_str(now), "label": r.get("label"), "game": r.get("q"), "league": r.get("league"),
+         "kind": r.get("kind"), "verdict": r.get("verdict"), "price": r.get("price"), "nb": r.get("nb"),
+         "pass": passed, "reason": reason}
+    if extra:
+        e.update(extra)
+    f["entries"].append(e)
+    f["entries"] = f["entries"][-SCREEN_KEEP:]
+
 
 def main():
     now = now_ts()
     picks = load_picks()
+    pre_ids, pre_kalshi = fresh_reset(picks)
+    screen_log = load_json(path("screen_log.json"), None)
+    if not screen_log or screen_log.get("fresh_start_ts") != FRESH_START_TS:
+        screen_log = {"fresh_start_ts": FRESH_START_TS, "fresh_start_pt": FRESH_START_PT, "feeds": {}}
+    for fd in FEEDS:
+        screen_log["feeds"].setdefault(fd, {"screened": 0, "passed": 0, "skipped": 0, "reasons": {}, "entries": []})
     st = load_json(path("status.json"), {})
     errors = []
     feeds = {}
@@ -36,6 +87,8 @@ def main():
     # ---- Polymarket Scanner feed
     for pid, p in ((feeds.get("whale_hist") or {}).get("picks") or {}).items():
         rid = "pm|" + pid
+        if rid in pre_ids:
+            continue  # first seen before the fresh start
         if rid not in picks:
             row = whale_row(p, now, False)
             if row:
@@ -55,12 +108,19 @@ def main():
             r["onSlate"] = True
     # ---- Kalshi Scanner feed
     known = {(r["ticker"], r["side"]) for r in picks.values() if r["src"] == "kalshi_scanner"}
+    known |= {tuple(k.split("|", 1)) for k in pre_kalshi}
+    # Kalshi Scanner picks the scanner itself first showed before 8:15 AM PT are not new
+    for r in ((feeds.get("prec_rec") or {}).get("picks") or {}).values():
+        if r.get("ticker") and (r.get("firstTs") or 0) and r["firstTs"] < FRESH_START_TS:
+            known.add((r["ticker"], (r.get("side") or "").upper()))
     for p in (feeds.get("prec_slate") or {}).get("picks") or []:
         row = precision_slate_row(p, now, False)
         if row and (row["ticker"], row["side"]) not in known:
             picks[row["id"]] = row; new_ids.append(row["id"]); known.add((row["ticker"], row["side"]))
     for k, r in ((feeds.get("prec_rec") or {}).get("picks") or {}).items():
         row = precision_rec_row(k, r, False)
+        if row and row["id"] in picks and row.get("nb") and not picks[row["id"]].get("nb"):
+            picks[row["id"]]["nb"] = row["nb"]  # Kalshi Scanner's own agree count (same feed)
         if row and row["id"] in picks and row.get("result") and not picks[row["id"]].get("result"):
             o = picks[row["id"]]; o["result"], o["resSrc"], o["settledTs"] = row["result"], "scanner", row["settledTs"]
     # ---- live asks: every new mapped pick (signal-time ask), and the price at game start
@@ -78,6 +138,10 @@ def main():
             r["closeAsk"] = side_ask(mk[r["ticker"]], r["side"])
     # ---- trial clock
     trial = load_json(path("trial.json"), None)
+    if trial is None or trial.get("startTs") != FRESH_START_TS:
+        trial = {"startTs": FRESH_START_TS, "startPt": FRESH_START_PT, "hours": TRIAL_HOURS, "freshStart": True,
+                 "note": "Trial clock restarted at the fresh start (Dec 4, 2026, 8:15 AM PT). Same pass marks. Paper only, no Kalshi key."}
+        save_json(path("trial.json"), trial)
     if trial is None:
         trial = {"startTs": now, "startPt": pt_str(now), "hours": TRIAL_HOURS,
                  "note": "Starts at the first collector run with the paper book live and no trading key on the bot."}
@@ -87,20 +151,23 @@ def main():
     cfgs = load_feed_cfgs(now)
     paper = load_paper()
     keys = {t["key"] for t in paper["trades"]}
-    cand = [picks[i] for i in new_ids if picks[i].get("mapped") and (picks[i].get("startTs") or 0) > now]
     n_fill = n_miss = 0
-    if cand:
+    if new_ids:
         medians = load_json(path("wallet_medians.json"), {})
         _, feats, books, _names = learn.build_features(picks, medians)
-        for r in sorted(cand, key=lambda x: x["id"]):
+        for r in sorted((picks[i] for i in new_ids), key=lambda x: x["id"]):
             feed = r["feed"]
             fcfg = cfgs["feeds"][feed]
             params = {**FEED_DEFAULTS[feed], **{k: v for k, v in fcfg["params"].items() if k in FEED_DEFAULTS[feed]}}
-            f = feats[r["id"]]
-            if not learn.eligible(r, f, params):
-                continue
-            key = f"{feed}|{r['ticker']}|{r['side']}|{pt_day(now)}"
-            if key in keys:
+            f = feats.get(r["id"]) or {}
+            ok, reason = learn.screen(r, f, params)
+            if ok and not ((r.get("startTs") or 0) > now):
+                ok, reason = False, "game start unknown or already passed"
+            key = f"{feed}|{r.get('ticker')}|{r.get('side')}|{pt_day(now)}"
+            if ok and key in keys:
+                ok, reason = False, "already traded this ticker+side today"
+            if not ok:
+                log_screen(screen_log, r, False, reason, now, {"version": fcfg.get("version", 1)})
                 continue
             ask = r.get("ask")
             limit = round(min(r["price"] + SLIP_LIMIT, r.get("maxPay") or 1), 4)
@@ -131,9 +198,13 @@ def main():
                 t.update(missReason="no live ask" if ask is None else f"ask {ask*100:.0f}¢ over limit {limit*100:.0f}¢")
                 n_miss += 1
             paper["trades"].append(t); keys.add(key)
+            log_screen(screen_log, r, True, "passed", now, {"version": fcfg.get("version", 1), "filled": filled,
+                                                            "fillPrice": t.get("fillPrice"), "missReason": t.get("missReason"), "tradeKey": key})
     paper["stake"] = PAPER_STAKE
     save_json(path("paper.json"), paper)
     save_picks(picks)
+    screen_log["updatedPt"] = pt_str(now); screen_log["updatedTs"] = now
+    save_json(path("screen_log.json"), screen_log, indent=None)
     st["collector"] = {"lastRun": pt_str(now), "ts": now, "ok": not errors, "errors": errors, "newPicks": len(new_ids),
                        "asksFetched": len(mk), "paperFills": n_fill, "paperMisses": n_miss}
     save_json(path("status.json"), st)
