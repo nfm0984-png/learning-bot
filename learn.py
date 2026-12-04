@@ -29,7 +29,7 @@ LOOKBACK_DAYS = 14  # like the BTC bot: replay the last ~2 weeks
 
 def unit(price, won):
     p = min(0.97, max(0.03, float(price)))
-    return (1 - p) / p if won else -1.0
+    return min(3.0, (1 - p) / p) if won else -1.0  # clip longshot payouts so one hit can't dominate
 
 
 # ------------------------------------------------------------------ capper model
@@ -348,7 +348,9 @@ def capper_board(book, picks, now):
                       "l": d["n"] - d["w"], "wr": round(100 * d["w"] / d["n"], 1) if d["n"] else None,
                       "roi": round(100 * roi, 1), "score": round(100 * sc, 2), "form": form,
                       "recentRoi": round(100 * rr, 1) if rr is not None else None, "list": st, "pinned": pinned, "note": note})
-    board.sort(key=lambda x: (-x["score"], -x["n"]))
+    # proven samples rank first, so a 3-0 can't top a proven record
+    board = [b for b in board if b["n"] >= 3]
+    board.sort(key=lambda x: (x["n"] < COPY_MIN_N, -x["score"], -x["n"]))
     for i, b in enumerate(board, 1):
         b["rank"] = i
     return board
@@ -437,7 +439,7 @@ def main():
     lists = {"copy": [b["wallet"] for b in board if b["list"] == "copy"], "skip": [b["wallet"] for b in board if b["list"] == "skip"]}
     save_json(path("cappers.json"), {"updated_pt": pt_str(now), "ts": now, "prior_pct": round(100 * book.prior, 2),
                                     "shrinkK": SHRINK_K, "copyMinN": COPY_MIN_N, "counts": {k: len(v) for k, v in lists.items()},
-                                    "lists": lists, "board": [b for b in board if b["n"] >= 3][:400]}, indent=None)
+                                    "lists": lists, "board": board[:400]}, indent=None)
     st = load_json(path("status.json"), {})
     st["learner"] = {"lastRun": pt_str(now), "ts": now, "version": cfg["version"], "promoted": bool(promoted)}
     save_json(path("status.json"), st)
