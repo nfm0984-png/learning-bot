@@ -182,6 +182,7 @@
       const fw=x=>x.fwd?`${x.fwd.wins}–${x.fwd.losses} <span class="${cls(x.fwd.net_pnl)}">${money(x.fwd.net_pnl)}</span>`:'—';
       const row=x=>`<div class="strat"><div class="sn"><b>${esc(x.name)}</b> <span class="tag">${esc(x.origin)}</span></div><div class="muted small">${esc(x.rules)}</div>
         <div class="sm"><span>Replay <b>${rec(x)}</b></span><span>P&L <b class="${cls(x.pnl)}">${money(x.pnl)}</b></span><span>Score* <b>${sc(x.shrunk)}</b></span><span>Unseen <b>${x.valN}</b></span><span>Since joining <b>${fw(x)}</b></span></div></div>`;
+      const C=V.champion;
       body=`<div class="stats">${stat('Champion','v'+V.version,esc(C.name))}${stat('Shadow strategies',V.challengers.length,'paper books, never traded')}${stat('Retired',V.retired.length,'latest 30 shown')}${stat('Last run',esc((V.lastRunPt||'').replace(/, \d{4},/,',')),'every 30 min')}</div>
       <div class="card"><h2>${feedTag(stFeed)} champion · v${V.version}</h2>${row(C)}
         <p class="muted small" style="margin-top:8px">The champion's rules decide this feed's paper trades. Challengers replay the same feed's picks since ${esc(D.freshStart.pt)} as shadow books ($4 stake, same fees).</p></div>
