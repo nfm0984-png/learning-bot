@@ -4,6 +4,7 @@ from lib import FEEDS, FEED_LABEL, load_paper, load_json, save_json, path, load_
 import os
 from lib import load_feed_cfgs, FRESH_START_TS, FRESH_START_PT
 from learn import migrate_log
+import strategies
 
 PASS = {"min_wr": 60.0, "min_fill": 60.0, "max_slip_c": 2.0, "min_trades": 20, "max_day_share": 50.0}
 
@@ -120,6 +121,17 @@ def public_record(out, cfg, now):
     return rec
 
 
+def strategies_view(cfg):
+    """Per-feed strategy pools (champion, shadow challengers, retired, history). No wallets, no secrets."""
+    st = load_json(path("strategies.json"), {"feeds": {}})
+    out = {"updatedPt": st.get("updated_pt"), "feeds": {},
+           "rules": {"promotion": strategies.PROMOTION_RULES, "retire": strategies.RETIRE_RULES, "poolCap": strategies.POOL_CAP}}
+    for f in FEEDS:
+        if f in st.get("feeds", {}):
+            out["feeds"][f] = strategies.public_view(f, st["feeds"][f], cfg["feeds"][f])
+    return out
+
+
 def main():
     now = now_ts()
     paper = load_paper()
@@ -158,6 +170,7 @@ def main():
         "bySport": group(trades, lambda t: [f"{FEED_LABEL[t['feed']]} · {t.get('league') or '?'}"]),
         "byVersion": group(trades, lambda t: [f"{FEED_LABEL[t['feed']]} v{t['version']}"]),
         "config": {"bar": cfg.get("bar"), "loose_bar_ends_pt": cfg.get("loose_bar_ends_pt"), "feeds": cfg["feeds"]},
+        "strategies": strategies_view(cfg),
         "feedLog": {f: {"versions": log["feeds"][f]["versions"][-40:][::-1], "runs": log["feeds"][f]["runs"][-24:][::-1]} for f in FEEDS},
         "cappers": {"updatedPt": cap.get("updated_pt"), "feeds": {f: {**{k: v for k, v in (cap.get("feeds", {}).get(f) or {}).items() if k not in ("board", "lists")},
                                                                  "board": ((cap.get("feeds", {}).get(f) or {}).get("board") or [])[:300]} for f in FEEDS}},
@@ -167,7 +180,7 @@ def main():
         "screening": screening_view(screen, trades),
         "controls": {"mode": "PAPER ONLY", "liveTrading": "Locked: waiting for Noel's approval", "kalshiKey": "Not on this bot (by design)",
                      "orderPlacement": "None. No order code is wired in.", "paperStake": PAPER_STAKE,
-                     "schedule": {"collector": "every 10 min", "grader": "hourly at :20", "learner": "hourly at :40"}},
+                     "schedule": {"collector": "every 10 min", "grader": "hourly at :20", "learner": "every 30 min (:07 and :37)"}},
     }
     os.makedirs(DOCS, exist_ok=True)
     save_json(os.path.join(DOCS, "data.json"), out, indent=None)

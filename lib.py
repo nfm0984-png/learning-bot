@@ -223,11 +223,18 @@ _COMMON = {
     "min_stake_ratio": 0.0,
     "max_hours_before": None,
     "blocked_leagues": [],
+    # strategy-pool rules (neutral defaults: off). Built only from fields a pick row really has.
+    "sides": None,            # e.g. ["YES"] / ["NO"]
+    "tabs": None,             # which scanner tab/tier the pick came from
+    "min_hours_before": None, # skip picks first seen closer than this to the game
+    "only_leagues": None,     # league specialist: trade only these leagues
+    "pt_hours": None,         # [from, to) PT hour of day the pick was first seen
 }
 # Seed rules, one set per feed (each feed's learner changes only its own set).
 FEED_DEFAULTS = {
-    KALSHI_FEED: {**_COMMON, "kalshi_verdicts": ["STRONG", "GOOD"], "kalshi_min_agree": 0},
-    POLY_FEED: {**_COMMON, "poly_require_golden": True, "poly_slate_only": False, "poly_min_backers": 1},
+    KALSHI_FEED: {**_COMMON, "kalshi_verdicts": ["STRONG", "GOOD"], "kalshi_min_agree": 0, "kalshi_require_slate": False},
+    POLY_FEED: {**_COMMON, "poly_require_golden": True, "poly_slate_only": False, "poly_min_backers": 1,
+                "poly_min_total_stake": 0, "poly_min_top_stake": 0, "poly_max_chase": None},
 }
 FEED_SEED_REASON = {
     KALSHI_FEED: "Fresh start v1 defaults (Dec 4, 8:15 AM PT): Kalshi Scanner STRONG+GOOD picks, 30–80¢, moneylines/spreads/totals. Learns only from Kalshi Scanner picks screened from 8:15 AM PT on.",

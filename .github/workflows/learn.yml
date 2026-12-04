@@ -1,7 +1,7 @@
-name: Hourly learner
+name: Learner (every 30 min)
 on:
   schedule:
-    - cron: "40 * * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Hourly learner
+      - name: Learner (every 30 min)
         run: python3 learn.py
       - name: Build site data
         run: python3 build_site.py

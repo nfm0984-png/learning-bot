@@ -4,7 +4,7 @@ Reads the **Kalshi Scanner** (`precision-scanner`) and **Polymarket Scanner** pu
 
 - `collect.py` (every 10 min): snapshots both scanners' published picks, reads the public Kalshi ask for new mapped picks, runs the Pick Trading paper book (flat $4, fill only if ask ≤ signal + 2¢ and ≤ max pay, Kalshi fees, one trade per ticker+side+PT day, moneylines/spreads/totals only, no combos).
 - `grade.py` (hourly :20): settles picks and paper trades from public Kalshi results; Polymarket-only picks (training only) use the scanner's published grade.
-- `learn.py` (hourly :40): walk-forward capper scores (shrunk toward average, Hot/Cooling/Cold), candidate rule grid, tune on oldest 70% / validate on newest 30% of the last 14 days, versioned `data/strategy_config.json` + `data/learning_log.json`. Week-one loose bar ($0.25 margin, unseen P&L ≥ break-even, half the minimum trades, 25% drawdown cap, max one version/hour) reverts to the normal bar ($1.50, positive unseen P&L) after 7 days.
+- `learn.py` (every 30 min, :07 and :37): walk-forward capper scores (shrunk toward average, Hot/Cooling/Cold), candidate rule grid, tune on oldest 70% / validate on newest 30% of the last 14 days, versioned `data/strategy_config.json` + `data/learning_log.json`. Week-one loose bar ($0.25 margin, unseen P&L ≥ break-even, half the minimum trades, 25% drawdown cap, max one version/hour) reverts to the normal bar ($1.50, positive unseen P&L) after 7 days.
 - `tools/seed.py`, `tools/seed_remote.py`: one-off backfill from the scanners' git history (rows marked `backfilled`, fills estimated, excluded from the trial's fill pass mark).
 
 **No Kalshi key, no order code.** Live trading stays locked until the 48-hour trial passes and Noel approves.
@@ -27,3 +27,7 @@ Both feeds restarted from scratch at **Dec 4, 2026, 8:15 AM PT**:
 - **Trial clock:** Dec 4, 8:15 AM PT → Dec 6, 8:15 AM PT, same pass marks, paper only, no Kalshi key.
 - **Scoreboard feed:** `docs/record.json` (per-feed screening counts and paper W–L/P&L, no capper names).
 - **Backup:** the full pre-reset data is in `backup/2026-12-04/`, AES-256-GCM encrypted with the scanner passcode (same scheme as the scanners). It is not on the site and is never read by the jobs. Never delete it.
+
+## Strategy pools (Dec 4, 2026)
+
+Each feed has its own pool in `data/strategies.json` (`strategies.py`): one champion (the rules that drive that feed's paper trades) plus up to 8 shadow challengers replayed over that feed's own pre-screened picks since 8:15 AM PT. Candidates come from named rule ideas, single tweaks, crossovers and seeded mutations, built from fields that feed's picks carry (verdict, agree count, side, tab, slate, price band, lead time, time of day, league; Polymarket also backer count, total/top stake, stake ratio, price vs the backers' entry). Scores are shrunk toward the feed's own average (K=15). Promotion needs the existing bar (15+ trades, 5+ unseen) plus a 0.02 shrunk-score lead, 3h+ in the pool, and a shadow record since joining of 5+ settled trades with no loss; at most one champion change an hour. Losers retire (proven, clear, duplicate, never-trading, swapped out). Learner runs every 30 min. Paper only; no cross-feed data; rules never feed back into the scanners. Test: `python3 tests/test_strategies.py`.

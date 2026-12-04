@@ -22,9 +22,11 @@ from __future__ import annotations
 
 import copy
 import json
+import sys
 from collections import defaultdict, deque
+from datetime import datetime
 
-from lib import (FRESH_START_TS, FRESH_START_PT, FEED_DEFAULTS, FEEDS, FEED_LABEL, KALSHI_FEED, POLY_FEED, load_feed_cfgs, SHRINK_K, COPY_MIN_N, COPY_SCORE, SKIP_SCORE, RECENT_N, RECENT_DAYS,
+from lib import (PT, FRESH_START_TS, FRESH_START_PT, FEED_DEFAULTS, FEEDS, FEED_LABEL, KALSHI_FEED, POLY_FEED, load_feed_cfgs, SHRINK_K, COPY_MIN_N, COPY_SCORE, SKIP_SCORE, RECENT_N, RECENT_DAYS,
                  SLIP_LIMIT, BACKFILL_SLIP, load_picks, load_json, save_json, path, now_ts, pt_str,
                  pt_day, trade_pnl, http_json, RAW_WHALE)
 
@@ -217,6 +219,35 @@ def screen(r, f, p):
             return False, f"more than {p['max_hours_before']}h before the game"
     if r.get("league") in (p.get("blocked_leagues") or []):
         return False, f"league {r.get('league')} blocked"
+    # strategy-pool rules (all off by default; only use fields the pick row carries)
+    if p.get("sides") and r.get("side") not in p["sides"]:
+        return False, f"side {r.get('side')} not in {'+'.join(p['sides'])}"
+    if p.get("tabs") and r.get("tab") not in p["tabs"]:
+        return False, f"tab {r.get('tab')} not in {'+'.join(p['tabs'])}"
+    if p.get("only_leagues") and r.get("league") not in p["only_leagues"]:
+        return False, f"league {r.get('league')} not in the allowed list"
+    if p.get("min_hours_before") and r.get("startTs") and r.get("firstTs"):
+        if (r["startTs"] - r["firstTs"]) / 3600 < p["min_hours_before"]:
+            return False, f"less than {p['min_hours_before']}h before the game"
+    if p.get("pt_hours") and r.get("firstTs"):
+        hr = datetime.fromtimestamp(int(r["firstTs"]), PT).hour
+        if not (p["pt_hours"][0] <= hr < p["pt_hours"][1]):
+            return False, f"seen at {hr}:00 PT, outside {p['pt_hours'][0]}–{p['pt_hours'][1]}h"
+    if r["feed"] == KALSHI_FEED:
+        if p.get("kalshi_require_slate") and not r.get("onSlate"):
+            return False, "not on the slate"
+    else:
+        bk = r.get("backers") or []
+        if p.get("poly_min_total_stake") and sum(b[2] or 0 for b in bk) < p["poly_min_total_stake"]:
+            return False, f"backers' total stake under ${p['poly_min_total_stake']}"
+        if p.get("poly_min_top_stake") and max([b[2] or 0 for b in bk] or [0]) < p["poly_min_top_stake"]:
+            return False, f"biggest backer under ${p['poly_min_top_stake']}"
+        if p.get("poly_max_chase") is not None:
+            tot = sum(b[2] for b in bk if b[2] and b[3])
+            if tot:
+                entry = sum(b[2] * b[3] for b in bk if b[2] and b[3]) / tot
+                if r["price"] - entry > p["poly_max_chase"] + 1e-9:
+                    return False, f"price {100*(r['price']-entry):.0f}¢ above the backers' entry (max {100*p['poly_max_chase']:.0f}¢)"
     return True, "passed"
 
 
@@ -394,74 +425,12 @@ def capper_board(book, names, now, feed):
 
 # ------------------------------------------------------------------ main
 
-def learn_feed(feed, rows_all, feats, fcfg, flog, bar, now, shared):
-    """One feed's whole learning step. Touches only this feed's rows, settings, versions."""
-    params = {**FEED_DEFAULTS[feed], **{k: v for k, v in fcfg["params"].items() if k in FEED_DEFAULTS[feed]}}
-    lookback = now - LOOKBACK_DAYS * 86400
-    lookback = max(lookback, FRESH_START_TS)  # fresh start: nothing before 8:15 AM PT Dec 4
+def learn_feed(feed, rows_all, feats, fcfg, flog, bar, now, shared, pstate):
+    """One feed's whole learning step: its own strategy pool (strategies.py). Touches only this feed."""
+    import strategies
+    lookback = max(now - LOOKBACK_DAYS * 86400, FRESH_START_TS)  # nothing before 8:15 AM PT Dec 4
     rows = [r for r in rows_all if r["feed"] == feed and not r.get("backfilled") and (r.get("firstTs") or 0) >= lookback]
-    settled = [r for r in rows if r.get("result") in ("W", "L") and r.get("mapped")]
-    cut_ts = settled[int(len(settled) * 0.70)]["firstTs"] if settled else now
-    cur_m = evaluate(rows, feats, params, cut_ts)
-    grid = candidate_grid(params, rows, feats, cut_ts, feed)
-    results = [(n, c, evaluate(rows, feats, c, cut_ts)) for n, c in grid]
-    results.sort(key=lambda x: (-x[2]["val"]["net_pnl"], -x[2]["overall"]["net_pnl"], x[2]["overall"]["max_drawdown_pct"]))
-    # two-step combos of the best single tweaks (still a bounded change per version)
-    top = [x for x in results if x[2]["val"]["net_pnl"] > cur_m["val"]["net_pnl"]][:8]
-    combos = []
-    for i in range(len(top)):
-        for k in range(i + 1, len(top)):
-            c = copy.deepcopy(top[i][1])
-            for key, val in top[k][1].items():
-                if val != params.get(key):
-                    c[key] = val
-            combos.append((f"{top[i][0]}+{top[k][0]}", c, evaluate(rows, feats, c, cut_ts)))
-    grid_n = len(grid) + len(combos)
-    results = sorted(results + combos, key=lambda x: (-x[2]["val"]["net_pnl"], -x[2]["overall"]["net_pnl"], x[2]["overall"]["max_drawdown_pct"]))
-    results.sort(key=lambda x: (not beats(x[2], cur_m, bar)[0],))
-    promoted = None
-    reason = ""
-    last_change = fcfg.get("updated_ts", 0) if fcfg.get("version", 1) > 1 else 0
-    if now - last_change < 55 * 60:
-        reason = "a version already changed within the last hour"
-    else:
-        for n, c, m in results[:40]:
-            ok, why = beats(m, cur_m, bar)
-            if ok:
-                promoted = (n, c, m, why); break
-            if not reason:
-                reason = f"best candidate {n}: {why}"
-    if not flog["versions"]:
-        flog["versions"].append({"feed": feed, "version": 1, "t_pt": pt_str(fcfg["created_ts"]), "ts": fcfg["created_ts"],
-                                 "change": "seed rules", "reason": fcfg["reason"], "bar": bar["name"], "metrics": cur_m})
-    if promoted:
-        n, c, m, why = promoted
-        fcfg["version"] += 1
-        fcfg["params"] = c
-        fcfg["updated_ts"] = now; fcfg["updated_at_pt"] = pt_str(now)
-        fcfg["reason"] = f"{n}: {describe(params, c)} — {why}"
-        fcfg["metrics"] = m
-        flog["versions"].append({"feed": feed, "version": fcfg["version"], "t_pt": pt_str(now), "ts": now, "change": describe(params, c),
-                                 "candidate": n, "reason": why, "bar": bar["name"], "metrics": m})
-    else:
-        fcfg["params"] = params
-        fcfg["metrics"] = cur_m
-    fcfg["feed"] = feed
-    fcfg["bar"] = bar["name"]
-    fcfg["last_run_pt"] = pt_str(now); fcfg["last_run_ts"] = now
-    note = f"Promoted v{fcfg['version']}: {fcfg['reason']}" if promoted else f"Kept v{fcfg['version']}: {reason}"
-    unm = sum(1 for r in rows_all if r["feed"] == feed and not r.get("mapped") and r.get("result"))
-    flog["runs"].append({"feed": feed, "t_pt": pt_str(now), "ts": now, "version": fcfg["version"], "bar": bar["name"],
-                         "rows": len(rows), "settledMapped": len(settled), "trainingOnlySettled": unm,
-                         "candidates": grid_n, "current": cur_m,
-                         "best": {"name": results[0][0], "metrics": results[0][2]} if results else None,
-                         "promoted": promoted[0] if promoted else None, "note": note})
-    flog["runs"] = flog["runs"][-100:]
-    print(f"[{FEED_LABEL[feed]}] {note}")
-    print("  current:", json.dumps(cur_m["overall"]), "val:", json.dumps(cur_m["val"]))
-    for n, c, m in results[:5]:
-        print(f"  {n:28s} val {m['val']['net_pnl']:+8.2f} ({m['val']['trade_count']})  all {m['overall']['net_pnl']:+8.2f} ({m['overall']['trade_count']}) dd {m['overall']['max_drawdown_pct']}")
-    return bool(promoted)
+    return strategies.learn_feed_pool(feed, rows, feats, fcfg, flog, bar, now, pstate, sys.modules[__name__])
 
 
 def migrate_log(log):
@@ -480,8 +449,8 @@ def migrate_log(log):
     return new
 
 
-def main():
-    now = now_ts()
+def main(now=None):
+    now = now or now_ts()
     picks = load_picks()
     medians = load_wallet_medians(picks)
     save_json(path("wallet_medians.json"), medians, indent=None)
@@ -490,9 +459,20 @@ def main():
     loose = now < cfg.get("loose_bar_start_ts", now) + LOOSE_DAYS * 86400 or cfg.get("loose_bar_extended")
     bar = LOOSE_BAR if loose else NORMAL_BAR
     log = migrate_log(load_json(path("learning_log.json"), {"runs": [], "versions": []}))
+    import strategies
+    sst = strategies.load_state(now)
     promoted = {}
     for feed in FEEDS:
-        promoted[feed] = learn_feed(feed, rows, feats, cfg["feeds"][feed], log["feeds"][feed], bar, now, cfg)
+        fc = cfg["feeds"][feed]
+        fc["params"] = strategies.full_params(feed, fc["params"])
+        if feed not in sst["feeds"]:
+            sst["feeds"][feed] = strategies.init_pool(feed, fc, now)
+        promoted[feed] = learn_feed(feed, rows, feats, fc, log["feeds"][feed], bar, now, cfg, sst["feeds"][feed])
+    sst["updated_pt"] = pt_str(now)
+    for feed in FEEDS:
+        for m in sst["feeds"][feed]["pool"]:
+            m.pop("sig", None)  # derived each run; keep the file small
+    save_json(path("strategies.json"), sst, indent=None)
     cfg["bar"] = bar["name"]
     cfg["loose_bar_ends_pt"] = pt_str(cfg.get("loose_bar_start_ts", now) + LOOSE_DAYS * 86400)
     cfg["last_run_pt"] = pt_str(now); cfg["last_run_ts"] = now
