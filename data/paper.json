@@ -1,5 +1,44 @@
 {
- "trades": [],
+ "trades": [
+  {
+   "key": "polymarket_scanner|KXSERIEAGAME-26DEC05MONCOM-COM|YES|2026-12-04",
+   "feed": "polymarket_scanner",
+   "ticker": "KXSERIEAGAME-26DEC05MONCOM-COM",
+   "side": "YES",
+   "srcs": [
+    "polymarket_scanner"
+   ],
+   "pickIds": [
+    "pm|0xbd49ee275304eb78bf6ebe9f9d259e4e86a2f58634bf945d4f4bb54cafcc9da9:yes"
+   ],
+   "version": 1,
+   "ts": 1796401745,
+   "tsPt": "Dec 4, 2026, 8:29 AM PT",
+   "startTs": 1796479200,
+   "game": "Will Como 1907 win on 2026-12-05?",
+   "label": "Como",
+   "league": "SEA",
+   "kind": "moneyline",
+   "verdict": "GOLDEN",
+   "cappers": [
+    "darkumbreon88",
+    "Flaznorp"
+   ],
+   "why": "Polymarket Scanner Golden; 2 backer(s); best capper score +0.0% on the Polymarket Scanner board (n=0)",
+   "signalPrice": 0.68,
+   "maxPay": 0.73,
+   "limit": 0.7,
+   "ask": 0.68,
+   "filled": true,
+   "result": null,
+   "pnl": null,
+   "fillPrice": 0.68,
+   "contracts": 5,
+   "fee": 0.08,
+   "cost": 3.4,
+   "slip": 0.0
+  }
+ ],
  "stake": 4.0,
  "freshStartPt": "Dec 4, 2026, 8:15 AM PT",
  "note": "Paper book restarted at the fresh start. Pre-reset book is in backup/2026-12-04 (it had 0 trades)."

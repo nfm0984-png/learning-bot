@@ -3,5 +3,15 @@
   "ts": 1796400900,
   "pt": "Dec 4, 2026, 8:15 AM PT",
   "note": "All learner data reset; backup/2026-12-04 holds the encrypted pre-reset copy."
+ },
+ "collector": {
+  "lastRun": "Dec 4, 2026, 8:29 AM PT",
+  "ts": 1796401745,
+  "ok": true,
+  "errors": [],
+  "newPicks": 47,
+  "asksFetched": 8,
+  "paperFills": 1,
+  "paperMisses": 0
  }
 }
