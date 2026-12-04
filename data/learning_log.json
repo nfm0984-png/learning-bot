@@ -522,6 +522,73 @@
      },
      "promoted": null,
      "note": "Kept v1: no challenger qualifies yet"
+    },
+    {
+     "feed": "kalshi_scanner",
+     "t_pt": "Dec 4, 2026, 2:58 PM PT",
+     "ts": 1796425108,
+     "version": 1,
+     "bar": "week-one loose",
+     "rows": 5,
+     "settledMapped": 1,
+     "trainingOnlySettled": 0,
+     "candidates": 38,
+     "current": {
+      "train": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      },
+      "val": {
+       "trade_count": 1,
+       "wins": 0,
+       "losses": 1,
+       "win_rate": 0.0,
+       "net_pnl": -3.7,
+       "max_drawdown_pct": 3.7,
+       "ending_equity": 96.3
+      },
+      "overall": {
+       "trade_count": 1,
+       "wins": 0,
+       "losses": 1,
+       "win_rate": 0.0,
+       "net_pnl": -3.7,
+       "max_drawdown_pct": 3.7,
+       "ending_equity": 96.3
+      }
+     },
+     "pool": {
+      "challengers": 8,
+      "admitted": [
+       "K-10",
+       "K-11"
+      ],
+      "retired": [
+       "K-08",
+       "K-09"
+      ],
+      "prior": -0.15
+     },
+     "best": {
+      "name": "Agree 2+",
+      "metrics": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      },
+      "shrunk": -0.15
+     },
+     "promoted": null,
+     "note": "Kept v1: best challenger K-03 'Agree 2+': only 0 trades (need 15)"
     }
    ]
   },
@@ -1045,9 +1112,70 @@
      },
      "promoted": null,
      "note": "Kept v1: no challenger qualifies yet"
+    },
+    {
+     "feed": "polymarket_scanner",
+     "t_pt": "Dec 4, 2026, 2:58 PM PT",
+     "ts": 1796425108,
+     "version": 1,
+     "bar": "week-one loose",
+     "rows": 124,
+     "settledMapped": 18,
+     "trainingOnlySettled": 10,
+     "candidates": 47,
+     "current": {
+      "train": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      },
+      "val": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      },
+      "overall": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      }
+     },
+     "pool": {
+      "challengers": 8,
+      "admitted": [],
+      "retired": [],
+      "prior": 0.05
+     },
+     "best": {
+      "name": "Crowd 2+ backers",
+      "metrics": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      },
+      "shrunk": 0.05
+     },
+     "promoted": null,
+     "note": "Kept v1: best challenger P-02 'Crowd 2+ backers': only 0 trades (need 15)"
     }
    ]
   }
  },
- "updated_pt": "Dec 4, 2026, 1:56 PM PT"
+ "updated_pt": "Dec 4, 2026, 2:58 PM PT"
 }
