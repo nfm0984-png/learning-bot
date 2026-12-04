@@ -29,22 +29,22 @@
    "reason": "Seed rules: Kalshi Scanner STRONG+GOOD picks, skip picks led by a skip-list capper, 30\u201380\u00a2, moneylines/spreads/totals.",
    "metrics": {
     "train": {
-     "trade_count": 17,
-     "wins": 9,
+     "trade_count": 18,
+     "wins": 10,
      "losses": 8,
-     "win_rate": 52.9,
-     "net_pnl": -4.36,
+     "win_rate": 55.6,
+     "net_pnl": -2.89,
      "max_drawdown_pct": 17.13,
-     "ending_equity": 95.64
+     "ending_equity": 97.11
     },
     "val": {
-     "trade_count": 5,
-     "wins": 2,
+     "trade_count": 4,
+     "wins": 1,
      "losses": 3,
-     "win_rate": 40.0,
-     "net_pnl": -7.24,
-     "max_drawdown_pct": 8.58,
-     "ending_equity": 92.76
+     "win_rate": 25.0,
+     "net_pnl": -8.71,
+     "max_drawdown_pct": 8.71,
+     "ending_equity": 91.29
     },
     "overall": {
      "trade_count": 22,
@@ -57,8 +57,8 @@
     }
    },
    "bar": "week-one loose",
-   "last_run_pt": "Dec 4, 2026, 4:48 AM PT",
-   "last_run_ts": 1796388539
+   "last_run_pt": "Dec 4, 2026, 6:49 AM PT",
+   "last_run_ts": 1796395747
   },
   "polymarket_scanner": {
    "feed": "polymarket_scanner",
@@ -115,12 +115,12 @@
     }
    },
    "bar": "week-one loose",
-   "last_run_pt": "Dec 4, 2026, 4:48 AM PT",
-   "last_run_ts": 1796388539
+   "last_run_pt": "Dec 4, 2026, 6:49 AM PT",
+   "last_run_ts": 1796395747
   }
  },
  "bar": "week-one loose",
  "loose_bar_ends_pt": "Dec 10, 2026, 10:32 PM PT",
- "last_run_pt": "Dec 4, 2026, 4:48 AM PT",
- "last_run_ts": 1796388539
+ "last_run_pt": "Dec 4, 2026, 6:49 AM PT",
+ "last_run_ts": 1796395747
 }

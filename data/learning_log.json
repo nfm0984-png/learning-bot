@@ -411,6 +411,80 @@
      },
      "promoted": null,
      "note": "Kept v1: best candidate stake_ratio_2.0+verdicts_STRONG: only 7 trades (need 15)"
+    },
+    {
+     "feed": "kalshi_scanner",
+     "t_pt": "Dec 4, 2026, 6:49 AM PT",
+     "ts": 1796395747,
+     "version": 1,
+     "bar": "week-one loose",
+     "rows": 49,
+     "settledMapped": 45,
+     "trainingOnlySettled": 0,
+     "candidates": 55,
+     "current": {
+      "train": {
+       "trade_count": 18,
+       "wins": 10,
+       "losses": 8,
+       "win_rate": 55.6,
+       "net_pnl": -2.89,
+       "max_drawdown_pct": 17.13,
+       "ending_equity": 97.11
+      },
+      "val": {
+       "trade_count": 4,
+       "wins": 1,
+       "losses": 3,
+       "win_rate": 25.0,
+       "net_pnl": -8.71,
+       "max_drawdown_pct": 8.71,
+       "ending_equity": 91.29
+      },
+      "overall": {
+       "trade_count": 22,
+       "wins": 11,
+       "losses": 11,
+       "win_rate": 50.0,
+       "net_pnl": -11.6,
+       "max_drawdown_pct": 21.09,
+       "ending_equity": 88.4
+      }
+     },
+     "best": {
+      "name": "stake_ratio_2.0+verdicts_STRONG",
+      "metrics": {
+       "train": {
+        "trade_count": 6,
+        "wins": 4,
+        "losses": 2,
+        "win_rate": 66.7,
+        "net_pnl": 2.83,
+        "max_drawdown_pct": 3.88,
+        "ending_equity": 102.83
+       },
+       "val": {
+        "trade_count": 1,
+        "wins": 1,
+        "losses": 0,
+        "win_rate": 100.0,
+        "net_pnl": 2.88,
+        "max_drawdown_pct": 0.0,
+        "ending_equity": 102.88
+       },
+       "overall": {
+        "trade_count": 7,
+        "wins": 5,
+        "losses": 2,
+        "win_rate": 71.4,
+        "net_pnl": 5.71,
+        "max_drawdown_pct": 3.88,
+        "ending_equity": 105.71
+       }
+      }
+     },
+     "promoted": null,
+     "note": "Kept v1: best candidate stake_ratio_2.0+verdicts_STRONG: only 7 trades (need 15)"
     }
    ]
   },
@@ -944,6 +1018,80 @@
      },
      "promoted": null,
      "note": "Kept v4: best candidate golden_toggle: drawdown 34.5% over 25% cap"
+    },
+    {
+     "feed": "polymarket_scanner",
+     "t_pt": "Dec 4, 2026, 6:49 AM PT",
+     "ts": 1796395747,
+     "version": 4,
+     "bar": "week-one loose",
+     "rows": 9806,
+     "settledMapped": 5917,
+     "trainingOnlySettled": 2710,
+     "candidates": 30,
+     "current": {
+      "train": {
+       "trade_count": 38,
+       "wins": 26,
+       "losses": 12,
+       "win_rate": 68.4,
+       "net_pnl": 19.06,
+       "max_drawdown_pct": 16.26,
+       "ending_equity": 119.06
+      },
+      "val": {
+       "trade_count": 26,
+       "wins": 20,
+       "losses": 6,
+       "win_rate": 76.9,
+       "net_pnl": 27.77,
+       "max_drawdown_pct": 7.61,
+       "ending_equity": 127.77
+      },
+      "overall": {
+       "trade_count": 64,
+       "wins": 46,
+       "losses": 18,
+       "win_rate": 71.9,
+       "net_pnl": 46.83,
+       "max_drawdown_pct": 16.26,
+       "ending_equity": 146.83
+      }
+     },
+     "best": {
+      "name": "golden_toggle",
+      "metrics": {
+       "train": {
+        "trade_count": 177,
+        "wins": 107,
+        "losses": 70,
+        "win_rate": 60.5,
+        "net_pnl": 19.81,
+        "max_drawdown_pct": 34.48,
+        "ending_equity": 119.81
+       },
+       "val": {
+        "trade_count": 116,
+        "wins": 85,
+        "losses": 31,
+        "win_rate": 73.3,
+        "net_pnl": 118.08,
+        "max_drawdown_pct": 13.44,
+        "ending_equity": 218.08
+       },
+       "overall": {
+        "trade_count": 293,
+        "wins": 192,
+        "losses": 101,
+        "win_rate": 65.5,
+        "net_pnl": 137.89,
+        "max_drawdown_pct": 34.48,
+        "ending_equity": 237.89
+       }
+      }
+     },
+     "promoted": null,
+     "note": "Kept v4: best candidate golden_toggle: drawdown 34.5% over 25% cap"
     }
    ]
   }
@@ -1169,5 +1317,5 @@
    "note": "Kept v2: a version already changed within the last hour"
   }
  ],
- "updated_pt": "Dec 4, 2026, 4:48 AM PT"
+ "updated_pt": "Dec 4, 2026, 6:49 AM PT"
 }
