@@ -145,6 +145,79 @@
    },
    "promoted": null,
    "note": "Kept v2: a version already changed within the last hour"
+  },
+  {
+   "t_pt": "Dec 3, 2026, 10:38 PM PT",
+   "ts": 1796366305,
+   "version": 2,
+   "bar": "week-one loose",
+   "rows": 9860,
+   "settledMapped": 5963,
+   "trainingOnlySettled": 2692,
+   "candidates": 62,
+   "current": {
+    "train": {
+     "trade_count": 117,
+     "wins": 71,
+     "losses": 46,
+     "win_rate": 60.7,
+     "net_pnl": 44.9,
+     "max_drawdown_pct": 26.13,
+     "ending_equity": 144.9
+    },
+    "val": {
+     "trade_count": 63,
+     "wins": 41,
+     "losses": 22,
+     "win_rate": 65.1,
+     "net_pnl": 30.37,
+     "max_drawdown_pct": 17.44,
+     "ending_equity": 130.37
+    },
+    "overall": {
+     "trade_count": 180,
+     "wins": 112,
+     "losses": 68,
+     "win_rate": 62.2,
+     "net_pnl": 75.27,
+     "max_drawdown_pct": 26.13,
+     "ending_equity": 175.27
+    }
+   },
+   "best": {
+    "name": "min_price_25+min_cap_score_-0.05",
+    "metrics": {
+     "train": {
+      "trade_count": 120,
+      "wins": 73,
+      "losses": 47,
+      "win_rate": 60.8,
+      "net_pnl": 60.72,
+      "max_drawdown_pct": 24.87,
+      "ending_equity": 160.72
+     },
+     "val": {
+      "trade_count": 60,
+      "wins": 41,
+      "losses": 19,
+      "win_rate": 68.3,
+      "net_pnl": 50.04,
+      "max_drawdown_pct": 16.23,
+      "ending_equity": 150.04
+     },
+     "overall": {
+      "trade_count": 180,
+      "wins": 114,
+      "losses": 66,
+      "win_rate": 63.3,
+      "net_pnl": 110.76,
+      "max_drawdown_pct": 24.87,
+      "ending_equity": 210.76
+     }
+    }
+   },
+   "promoted": null,
+   "note": "Kept v2: a version already changed within the last hour"
   }
  ],
  "versions": [
@@ -224,5 +297,5 @@
    }
   }
  ],
- "updated_pt": "Dec 3, 2026, 10:36 PM PT"
+ "updated_pt": "Dec 3, 2026, 10:38 PM PT"
 }
