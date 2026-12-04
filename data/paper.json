@@ -135,13 +135,15 @@
    "limit": 0.53,
    "ask": 0.51,
    "filled": true,
-   "result": null,
-   "pnl": null,
+   "result": "L",
+   "pnl": -3.7,
    "fillPrice": 0.51,
    "contracts": 7,
    "fee": 0.13,
    "cost": 3.57,
-   "slip": 0.0
+   "slip": 0.0,
+   "settledTs": 1796422323,
+   "settledPt": "Dec 4, 2026, 2:12 PM PT"
   },
   {
    "key": "kalshi_scanner|KXNBASPREAD-26DEC04PHIATL-ATL2|NO|2026-12-04",
@@ -182,5 +184,5 @@
  "stake": 4.0,
  "freshStartPt": "Dec 4, 2026, 8:15 AM PT",
  "note": "Paper book restarted at the fresh start. Pre-reset book is in backup/2026-12-04 (it had 0 trades).",
- "gradedAt": "Dec 4, 2026, 1:10 PM PT"
+ "gradedAt": "Dec 4, 2026, 2:12 PM PT"
 }

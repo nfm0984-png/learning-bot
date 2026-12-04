@@ -1,7 +1,7 @@
 {
  "source": "learning-bot",
- "generatedPt": "Dec 4, 2026, 2:08 PM PT",
- "generatedTs": 1796422115,
+ "generatedPt": "Dec 4, 2026, 2:12 PM PT",
+ "generatedTs": 1796422324,
  "freshStartTs": 1796400900,
  "freshStartPt": "Dec 4, 2026, 8:15 AM PT",
  "unit": "$4 paper per passed pick",
@@ -23,12 +23,12 @@
     "n": 1
    },
    "w": 0,
-   "l": 0,
-   "open": 4,
-   "pnl": 0,
+   "l": 1,
+   "open": 3,
+   "pnl": -3.7,
    "fills": 4,
    "misses": 0,
-   "winRate": null,
+   "winRate": 0.0,
    "version": 1
   },
   "polymarket_scanner": {
@@ -52,9 +52,9 @@
  },
  "combined": {
   "w": 0,
-  "l": 0,
-  "open": 5,
-  "pnl": 0,
+  "l": 1,
+  "open": 4,
+  "pnl": -3.7,
   "fills": 5,
   "misses": 0
  }
