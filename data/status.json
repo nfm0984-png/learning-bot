@@ -1,10 +1,10 @@
 {
  "grader": {
-  "lastRun": "Dec 3, 2026, 10:30 PM PT",
-  "ts": 1796365808,
-  "picksSettled": 8481,
+  "lastRun": "Dec 3, 2026, 10:36 PM PT",
+  "ts": 1796366183,
+  "picksSettled": 0,
   "tradesSettled": 0,
-  "queried": 6672
+  "queried": 26
  },
  "learner": {
   "lastRun": "Dec 3, 2026, 10:32 PM PT",
