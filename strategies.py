@@ -126,6 +126,35 @@ def diff(base, new):
     return {k: new[k] for k in new if new[k] != base.get(k)}
 
 
+def nice_name(feed, p):
+    """Short human name for a rule set, from how it differs from the feed's v1 defaults."""
+    base = FEED_DEFAULTS[feed]
+    d = diff(base, p)
+    parts = []
+    def has(k): return k in d
+    if has("sides"): parts.append((d["sides"] and "+".join(d["sides"]) + " side") or "either side")
+    if has("kalshi_verdicts"): parts.append("+".join(d["kalshi_verdicts"]).title())
+    if has("kalshi_min_agree") and d["kalshi_min_agree"]: parts.append(f"agree {d['kalshi_min_agree']}+")
+    if has("poly_min_backers") and d["poly_min_backers"] > 1: parts.append(f"{d['poly_min_backers']}+ backers")
+    if has("poly_require_golden") and not d["poly_require_golden"]: parts.append("any tier")
+    if has("poly_slate_only") or has("kalshi_require_slate"): parts.append("slate only" if (d.get("poly_slate_only") or d.get("kalshi_require_slate")) else "off-slate ok")
+    if has("poly_min_total_stake") and d["poly_min_total_stake"]: parts.append(f"${d['poly_min_total_stake']/1000:g}k+ total")
+    if has("poly_min_top_stake") and d["poly_min_top_stake"]: parts.append(f"top backer ${d['poly_min_top_stake']/1000:g}k+")
+    if has("poly_max_chase"): parts.append("no chase" if d["poly_max_chase"] is not None else "chase ok")
+    if has("min_stake_ratio") and d["min_stake_ratio"]: parts.append(f"{d['min_stake_ratio']:g}× usual stake")
+    if has("min_price") or has("max_price"):
+        parts.append(f"{round(100*p['min_price'])}–{round(100*p['max_price'])}¢")
+    if has("kinds"): parts.append("+".join(k[:4] for k in d["kinds"]))
+    if has("min_hours_before") and d["min_hours_before"]: parts.append(f"{d['min_hours_before']}h+ ahead")
+    if has("max_hours_before") and d["max_hours_before"]: parts.append(f"≤{d['max_hours_before']}h ahead")
+    if has("pt_hours") and d["pt_hours"]: parts.append(f"{d['pt_hours'][0]}–{d['pt_hours'][1]}h PT")
+    if has("only_leagues") and d["only_leagues"]: parts.append("/".join(d["only_leagues"]))
+    if has("blocked_leagues") and d["blocked_leagues"]: parts.append("no " + "/".join(d["blocked_leagues"]))
+    if has("tabs") and d["tabs"]: parts.append("tab " + "/".join(d["tabs"]))
+    if has("min_cap_score") or has("require_copy_backer") or has("exclude_skip_top"): parts.append("capper filter")
+    return " · ".join(parts[:4]) or "v1 rules"
+
+
 def label_diff(base, new):
     d = diff(base, new)
     return "; ".join(f"{k}: {base.get(k)} → {v}" for k, v in d.items()) or "same rules as the champion"
@@ -233,7 +262,7 @@ def gen_candidates(feed, champ_p, members, rows, feats, cut_ts, now, tweak_grid,
     for n, c in tweak_grid:
         if feed == KALSHI_FEED and any(x in n for x in ("cap_score", "copy_backer", "skip_top", "stake_ratio")):
             continue  # Kalshi Scanner picks carry no backers, so capper rules cannot apply
-        add(n, c, "tweak", "one change to the champion", ())
+        add("Tweak: " + nice_name(feed, c), c, "tweak", f"one change to the champion ({n})", ())
     # 2) named rule ideas stacked on the champion
     for name, ov, why in IDEAS[feed]:
         add(f"Champion + {name}", {**champ_p, **ov}, "idea", why + " (on top of the champion)", ())
@@ -259,7 +288,7 @@ def gen_candidates(feed, champ_p, members, rows, feats, cut_ts, now, tweak_grid,
         for j in range(i + 1, len(ranked)):
             a, b = ranked[i], ranked[j]
             c = {**a["params"], **diff(base, b["params"])}
-            add(f"{a['name']} × {b['name']}", c, "crossover", f"crossover of {a['id']} and {b['id']}", (a["id"], b["id"]))
+            add("Cross: " + nice_name(feed, full_params(feed, c)), c, "crossover", f"crossover of {a['id']} and {b['id']}", (a["id"], b["id"]))
     # 5) seeded random mutations (deterministic per feed + half hour so reruns are reproducible)
     rng = random.Random(f"{feed}:{now // 1800}")
     menu = MUTATIONS[feed]
@@ -272,7 +301,7 @@ def gen_candidates(feed, champ_p, members, rows, feats, cut_ts, now, tweak_grid,
             c[key] = copy.deepcopy(rng.choice(menu[key]))
         if (c.get("min_price") or 0) + 0.1 > (c.get("max_price") or 1):
             continue
-        add("Mutant: " + ", ".join(keys), c, "mutation", "random mix of " + ", ".join(keys), ())
+        add("Mix: " + nice_name(feed, full_params(feed, c)), c, "mutation", "random mix of " + ", ".join(keys), ())
     return out
 
 
