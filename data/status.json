@@ -7,15 +7,15 @@
   "queried": 35
  },
  "learner": {
-  "lastRun": "Dec 4, 2026, 1:49 AM PT",
-  "ts": 1796377741,
+  "lastRun": "Dec 4, 2026, 3:38 AM PT",
+  "ts": 1796384307,
   "versions": {
    "kalshi_scanner": 1,
    "polymarket_scanner": 4
   },
   "promoted": {
    "kalshi_scanner": false,
-   "polymarket_scanner": true
+   "polymarket_scanner": false
   }
  },
  "collector": {
