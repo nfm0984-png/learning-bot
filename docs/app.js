@@ -1,5 +1,5 @@
 (function(){
-  let D=null; const F={src:'all',ver:'all',sport:'all',state:'all'}; let capFeed='kalshi_scanner', lrnFeed='kalshi_scanner';
+  let D=null; const F={src:'all',ver:'all',sport:'all',state:'all'}; let capFeed='kalshi_scanner', lrnFeed='kalshi_scanner', stFeed='kalshi_scanner';
   const $=s=>document.querySelector(s);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const money=n=>n==null?'—':(n<0?'-$':'+$')+Math.abs(n).toFixed(2);
@@ -32,7 +32,7 @@
 
   function render(){
     $('#updated').textContent='Data built '+D.generatedPt;
-    renderPick(); renderCappers(); renderLearner(); renderLive(); renderControls(); wireScreen();
+    renderPick(); renderCappers(); renderLearner(); renderStrategies(); renderLive(); renderControls(); wireScreen();
   }
 
   function splitTable(by,title){
@@ -145,7 +145,7 @@
       ?p('Kalshi Scanner verdicts',P.kalshi_verdicts)+p('Kalshi: min agree count',P.kalshi_min_agree||'off')
       :p('Polymarket: Golden only',P.poly_require_golden?'yes':'no')+p('Polymarket: on public slate only',P.poly_slate_only?'yes':'no')+p('Polymarket: min backers',P.poly_min_backers);
     $('#tab-learner').innerHTML=`${feedToggle(lrnFeed,'lrn-toggle')}
-      <div class="stats">${FEEDS.map(f=>stat(srcName(f)+' rules','v'+((CFG.feeds[f]||{}).version||1),esc((CFG.feeds[f]||{}).updated_at_pt||''))).join('')}${stat('Promotion bar',esc(CFG.bar||''),CFG.bar==='week-one loose'?'normal bar returns '+esc(CFG.loose_bar_ends_pt||''):'')}${stat('Last learn',esc((K.last_run_pt||'').replace(/, \d{4},/,',')),'hourly at :40')}${stat('History · '+srcName(lrnFeed),(BF.settled||0)+' settled','of '+(BF.total||0)+' picks on this feed')}</div>
+      <div class="stats">${FEEDS.map(f=>stat(srcName(f)+' rules','v'+((CFG.feeds[f]||{}).version||1),esc((CFG.feeds[f]||{}).updated_at_pt||''))).join('')}${stat('Promotion bar',esc(CFG.bar||''),CFG.bar==='week-one loose'?'normal bar returns '+esc(CFG.loose_bar_ends_pt||''):'')}${stat('Last learn',esc((K.last_run_pt||'').replace(/, \d{4},/,',')),'every 30 min')}${stat('History · '+srcName(lrnFeed),(BF.settled||0)+' settled','of '+(BF.total||0)+' picks on this feed')}</div>
       <p class="muted small" style="margin:0 2px 10px">Each feed has its own settings, candidate tests, promotion decision and version number. Neither feed's results train the other's rules. Both restarted at v1 on Dec 4, 8:15 AM PT and learn only from their own picks since then, so samples are small at first: promotion needs 15+ replayed trades (5+ unseen) in week one.${lrnFeed==='polymarket_scanner'&&K.preSplit?' This feed started from the settings that were in use before the split (v1–v2), now re-tested on Polymarket rows only.':''}</p>
       <div class="card"><h2>${feedTag(lrnFeed)} current rules · v${K.version}</h2><p class="muted small" style="margin-bottom:8px">${esc(K.reason||'')}</p><div class="kv">
         ${feedRules}
@@ -158,7 +158,7 @@
       <div class="card"><h2>${esc(srcName(lrnFeed))} version history</h2><div class="scroll"><table><thead><tr><th>Version</th><th>When</th><th>Change</th><th>Why</th><th>Bar</th></tr></thead><tbody>
       ${(FL.versions||[]).map(v=>`<tr><td><b>v${v.version}</b>${v.preSplit?' <span class="tag">pre-split</span>':''}</td><td class="small">${esc(v.t_pt)}</td><td class="small">${esc(v.change)}</td><td class="small muted">${esc(v.reason)}</td><td class="small">${esc(v.bar)}</td></tr>`).join('')}
       </tbody></table></div></div>
-      <div class="card"><h2>${esc(srcName(lrnFeed))} hourly runs</h2><div class="scroll"><table><thead><tr><th>When</th><th>Rows</th><th>Candidates</th><th>Outcome</th></tr></thead><tbody>
+      <div class="card"><h2>${esc(srcName(lrnFeed))} learn runs (every 30 min)</h2><div class="scroll"><table><thead><tr><th>When</th><th>Rows</th><th>Candidates</th><th>Outcome</th></tr></thead><tbody>
       ${(FL.runs||[]).map(r=>`<tr><td class="small">${esc(r.t_pt)}</td><td class="small">${r.settledMapped} graded Kalshi-mapped${r.trainingOnlySettled?' · '+r.trainingOnlySettled+' training-only':''}</td><td>${r.candidates}</td><td class="small muted">${esc(r.note)}</td></tr>`).join('')}
       </tbody></table></div></div>`;
     document.querySelectorAll('#lrn-toggle button').forEach(x=>x.onclick=()=>{lrnFeed=x.dataset.f;renderLearner();});
@@ -168,6 +168,33 @@
     $('#tab-live').innerHTML=`<div class="card lock"><div class="big">🔒</div><h2>Live trading is locked</h2>
       <p class="muted">Waiting for Noel's approval. This bot has no Kalshi key and no order code. Live only unlocks after the 48-hour Pick Trading trial passes <b>and</b> you say go.</p>
       <p class="muted small" style="margin-top:10px">Trial status: ${esc(D.trial?D.trial.status:'not started')}</p></div>`;
+  }
+
+
+  function renderStrategies(){
+    const SD=D.strategies||{feeds:{},rules:{promotion:[],retire:[]}}, V=SD.feeds[stFeed];
+    const tg=`<div class="toggle" id="st-toggle">${FEEDS.map(f=>`<button data-f="${f}" class="${f===stFeed?'on':''}">${esc(srcName(f))}</button>`).join('')}</div>`;
+    let body;
+    if(!V||!V.champion){ body=`<div class="card"><p class="muted">The strategy pool starts on the next learner run.</p></div>`; }
+    else {
+      const sc=x=>x==null?'—':(x>=0?'+':'')+(x*100).toFixed(1)+'%';
+      const rec=x=>`${x.w}–${x.l}${x.open?` <span class="muted small">(+${x.open} open)</span>`:''}`;
+      const fw=x=>x.fwd?`${x.fwd.wins}–${x.fwd.losses} <span class="${cls(x.fwd.net_pnl)}">${money(x.fwd.net_pnl)}</span>`:'—';
+      const row=x=>`<tr><td><b>${esc(x.name)}</b><div class="muted small">${esc(x.rules)}</div></td><td>${esc(x.origin)}</td><td>${rec(x)}</td><td class="${cls(x.pnl)}">${money(x.pnl)}</td><td>${sc(x.shrunk)}</td><td>${x.valN}</td><td>${fw(x)}</td></tr>`;
+      const head='<thead><tr><th>Strategy</th><th>Origin</th><th>Replay W–L</th><th>P&L</th><th>Score*</th><th>Unseen</th><th>Since joining</th></tr></thead>';
+      const C=V.champion;
+      body=`<div class="stats">${stat('Champion','v'+V.version,esc(C.name))}${stat('Shadow strategies',V.challengers.length,'paper books, never traded')}${stat('Retired',V.retired.length,'latest 30 shown')}${stat('Last run',esc((V.lastRunPt||'').replace(/, \d{4},/,',')),'every 30 min')}</div>
+      <div class="card"><h2>${feedTag(stFeed)} champion · v${V.version}</h2><div class="scroll"><table>${head}<tbody>${row(C)}</tbody></table></div>
+        <p class="muted small" style="margin-top:8px">The champion's rules decide this feed's paper trades. Challengers replay the same feed's picks since ${esc(D.freshStart.pt)} as shadow books ($4 stake, same fees).</p></div>
+      <div class="card"><h2>Challengers being tested side by side</h2><div class="scroll"><table>${head}<tbody>${V.challengers.map(row).join('')||'<tr><td colspan="7" class="muted">none yet</td></tr>'}</tbody></table></div>
+        <p class="muted small" style="margin-top:8px">*Score = average return per trade, pulled toward this feed's average so a few lucky trades can't rank high. "Since joining" counts only picks the strategy never saw before it joined.</p></div>
+      <div class="card"><h2>Promotion history</h2>${V.promoted.length?`<ul class="checks">${V.promoted.map(h=>`<li><span>${esc(h.text)}</span><b class="small muted">${esc(h.t_pt)}</b></li>`).join('')}</ul>`:'<p class="muted small">No promotions yet. A challenger needs 15+ replayed trades, 5+ unseen, a shadow record since joining, and a clear lead over the champion.</p>'}</div>
+      <div class="card"><h2>Retired strategies</h2>${V.retired.length?`<ul class="checks">${V.retired.slice(0,12).map(r=>`<li><span><b>${esc(r.name)}</b> <span class="muted small">${esc(r.reason)}</span></span><b class="small muted">${esc(r.retired_pt)}</b></li>`).join('')}</ul>`:'<p class="muted small">Nobody retired yet.</p>'}</div>
+      <div class="card"><h2>Pool activity</h2><ul class="checks">${V.history.slice(0,15).map(h=>`<li><span class="small">${esc(h.text)}</span><b class="small muted">${esc(h.t_pt)}</b></li>`).join('')}</ul></div>
+      <div class="card"><h2>Promotion rules</h2><ul class="small" style="margin-left:18px">${SD.rules.promotion.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3>Retirement rules</h3><ul class="small" style="margin-left:18px">${SD.rules.retire.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+    }
+    $('#tab-strategies').innerHTML=tg+`<p class="muted small" style="margin:0 2px 10px">Each feed grows its own pool of strategies from its own picks only. Nothing is shared between feeds, nothing here changes the scanners' picks, and everything is paper only.</p>`+body;
+    document.querySelectorAll('#st-toggle button').forEach(x=>x.onclick=()=>{stFeed=x.dataset.f;renderStrategies();});
   }
 
   function renderControls(){
