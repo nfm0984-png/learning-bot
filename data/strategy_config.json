@@ -66,8 +66,8 @@
     }
    },
    "bar": "week-one loose",
-   "last_run_pt": "Dec 5, 2026, 1:58 AM PT",
-   "last_run_ts": 1796464698
+   "last_run_pt": "Dec 5, 2026, 2:59 AM PT",
+   "last_run_ts": 1796468349
   },
   "polymarket_scanner": {
    "feed": "polymarket_scanner",
@@ -132,12 +132,12 @@
     }
    },
    "bar": "week-one loose",
-   "last_run_pt": "Dec 5, 2026, 1:58 AM PT",
-   "last_run_ts": 1796464698
+   "last_run_pt": "Dec 5, 2026, 2:59 AM PT",
+   "last_run_ts": 1796468349
   }
  },
  "bar": "week-one loose",
  "loose_bar_ends_pt": "Dec 11, 2026, 8:15 AM PT",
- "last_run_pt": "Dec 5, 2026, 1:58 AM PT",
- "last_run_ts": 1796464698
+ "last_run_pt": "Dec 5, 2026, 2:59 AM PT",
+ "last_run_ts": 1796468349
 }
