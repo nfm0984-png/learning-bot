@@ -38,22 +38,22 @@
    "reason": "Fresh start v1 defaults (Dec 4, 8:15 AM PT): Kalshi Scanner STRONG+GOOD picks, 30\u201380\u00a2, moneylines/spreads/totals. Learns only from Kalshi Scanner picks screened from 8:15 AM PT on.",
    "metrics": {
     "train": {
-     "trade_count": 3,
-     "wins": 2,
+     "trade_count": 4,
+     "wins": 3,
      "losses": 1,
-     "win_rate": 66.7,
-     "net_pnl": 1.18,
+     "win_rate": 75.0,
+     "net_pnl": 6.24,
      "max_drawdown_pct": 3.53,
-     "ending_equity": 101.18
+     "ending_equity": 106.24
     },
     "val": {
-     "trade_count": 1,
-     "wins": 1,
+     "trade_count": 0,
+     "wins": 0,
      "losses": 0,
-     "win_rate": 100.0,
-     "net_pnl": 5.06,
+     "win_rate": null,
+     "net_pnl": 0.0,
      "max_drawdown_pct": 0.0,
-     "ending_equity": 105.06
+     "ending_equity": 100.0
     },
     "overall": {
      "trade_count": 4,
@@ -66,8 +66,8 @@
     }
    },
    "bar": "week-one loose",
-   "last_run_pt": "Dec 5, 2026, 5:05 AM PT",
-   "last_run_ts": 1796475944
+   "last_run_pt": "Dec 5, 2026, 7:21 AM PT",
+   "last_run_ts": 1796484091
   },
   "polymarket_scanner": {
    "feed": "polymarket_scanner",
@@ -132,12 +132,12 @@
     }
    },
    "bar": "week-one loose",
-   "last_run_pt": "Dec 5, 2026, 5:05 AM PT",
-   "last_run_ts": 1796475944
+   "last_run_pt": "Dec 5, 2026, 7:21 AM PT",
+   "last_run_ts": 1796484091
   }
  },
  "bar": "week-one loose",
  "loose_bar_ends_pt": "Dec 11, 2026, 8:15 AM PT",
- "last_run_pt": "Dec 5, 2026, 5:05 AM PT",
- "last_run_ts": 1796475944
+ "last_run_pt": "Dec 5, 2026, 7:21 AM PT",
+ "last_run_ts": 1796484091
 }
