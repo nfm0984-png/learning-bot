@@ -137,6 +137,17 @@
   }
 
   function mrow(name,m){ if(!m) return ''; return `<tr><td>${name}</td><td>${m.trade_count}</td><td>${m.wins}–${m.losses}</td><td>${m.win_rate??'—'}%</td><td class="${cls(m.net_pnl)}">${money(m.net_pnl)}</td><td>${m.max_drawdown_pct}%</td></tr>`;}
+  function readyCard(f){
+    const R=((D.readiness||{}).feeds||{})[f]; if(!R) return '';
+    const cls2=R.status==='Not ready'?'r':(R.status==='Close'?'a':'g');
+    return `<div class="card ready"><h2>${feedTag(f)} Ready for live? <span class="rd-status ${cls2}">${esc(R.status)}</span></h2>
+      <div class="meter"><div style="width:${Math.round(100*R.passed/Math.max(1,R.total))}%"></div></div>
+      <p class="muted small" style="margin:6px 0 2px">${R.passed} of ${R.total} checks pass · paper only</p>
+      <ul class="checks">${R.checks.map(k=>`<li><span>${k.ok?'<b class="g">✓</b>':'<b class="r">✗</b>'} ${esc(k.name)}</span><span class="small muted rd-val">${esc(k.value)}</span></li>`).join('')}</ul>
+      ${(R.safety&&R.safety.legacy)?`<p class="muted small" style="margin-top:8px">Flagged legacy entries (made before the one-position-per-game rule, left open as they were): ${R.safety.items.filter(i=>i.legacy).map(i=>esc(i.game||i.ticker)+' ('+esc(i.kind)+')').join(', ')}.</p>`:''}
+      <p class="muted small" style="margin-top:8px">${esc(R.next)} Ready never turns anything live by itself: Noel decides.</p></div>`;
+  }
+
   function renderLearner(){
     const CFG=D.config||{feeds:{}}, K=CFG.feeds[lrnFeed]||{},P=K.params||{},M=K.metrics||{}, FL=(D.feedLog||{})[lrnFeed]||{versions:[],runs:[]};
     const BF=(D.counts.byFeed||{})[lrnFeed]||{};
@@ -145,6 +156,7 @@
       ?p('Kalshi Scanner verdicts',P.kalshi_verdicts)+p('Kalshi: min agree count',P.kalshi_min_agree||'off')
       :p('Polymarket: Golden only',P.poly_require_golden?'yes':'no')+p('Polymarket: on public slate only',P.poly_slate_only?'yes':'no')+p('Polymarket: min backers',P.poly_min_backers);
     $('#tab-learner').innerHTML=`${feedToggle(lrnFeed,'lrn-toggle')}
+      ${readyCard(lrnFeed)}
       <div class="stats">${FEEDS.map(f=>stat(srcName(f)+' rules','v'+((CFG.feeds[f]||{}).version||1),esc((CFG.feeds[f]||{}).updated_at_pt||''))).join('')}${stat('Promotion bar',esc(CFG.bar||''),CFG.bar==='week-one loose'?'normal bar returns '+esc(CFG.loose_bar_ends_pt||''):'')}${stat('Last learn',esc((K.last_run_pt||'').replace(/, \d{4},/,',')),'hourly at :40')}${stat('History · '+srcName(lrnFeed),(BF.settled||0)+' settled','of '+(BF.total||0)+' picks on this feed')}</div>
       <p class="muted small" style="margin:0 2px 10px">Each feed has its own settings, candidate tests, promotion decision and version number. Neither feed's results train the other's rules. Both restarted at v1 on Dec 4, 8:15 AM PT and learn only from their own picks since then, so samples are small at first: promotion needs 15+ replayed trades (5+ unseen) in week one.${lrnFeed==='polymarket_scanner'&&K.preSplit?' This feed started from the settings that were in use before the split (v1–v2), now re-tested on Polymarket rows only.':''}</p>
       <div class="card"><h2>${feedTag(lrnFeed)} current rules · v${K.version}</h2><p class="muted small" style="margin-bottom:8px">${esc(K.reason||'')}</p><div class="kv">
@@ -167,7 +179,8 @@
   function renderLive(){
     $('#tab-live').innerHTML=`<div class="card lock"><div class="big">🔒</div><h2>Live trading is locked</h2>
       <p class="muted">Waiting for Noel's approval. This bot has no Kalshi key and no order code. Live only unlocks after the 48-hour Pick Trading trial passes <b>and</b> you say go.</p>
-      <p class="muted small" style="margin-top:10px">Trial status: ${esc(D.trial?D.trial.status:'not started')}</p></div>`;
+      <p class="muted small" style="margin-top:10px">Trial status: ${esc(D.trial?D.trial.status:'not started')}</p></div>
+      ${FEEDS.map(readyCard).join('')}`;
   }
 
   function renderControls(){

@@ -211,6 +211,92 @@ def market_result(m: dict):
     return r if r in ("yes", "no") else None
 
 
+# ---------------------------------------------------------------- safety rules (paper entries match what live would do)
+
+# Dec 4, 2026 (Noel approved preparing for an eventual live stage): per feed, one position per
+# game. Never hold YES and NO on the same market or the same game, never double up, and only
+# one entry per game unless it is the identical position (which is a duplicate, so also skipped).
+# Entries made before this moment are "legacy": left as they are, flagged, not counted as new violations.
+SAFETY_START_TS = 1796455749  # Dec 4, 2026 ~11:3x PM PT: when the rules were deployed (earlier entries are 'legacy')
+
+
+def game_key(ticker):
+    """Game/event id from a Kalshi ticker: 'KXLALIGAGAME-26DEC05VILRSO-VIL' -> '26DEC05VILRSO'.
+    Moneyline, spread and total markets of one game share it."""
+    parts = (ticker or "").upper().split("-")
+    return parts[1] if len(parts) >= 3 else (ticker or "").upper()
+
+
+class PositionBook:
+    """Filled paper positions per (feed, game). block() says why a new entry must be skipped."""
+
+    def __init__(self):
+        self.pos = {}
+
+    def add(self, feed, ticker, side):
+        self.pos.setdefault((feed, game_key(ticker)), []).append((ticker, side))
+
+    def block(self, feed, ticker, side):
+        held = self.pos.get((feed, game_key(ticker)))
+        if not held:
+            return None
+        if (ticker, side) in held:
+            return "duplicate: already hold this exact position"
+        if any(t == ticker and s != side for t, s in held):
+            return f"both sides blocked: already hold the opposite side ({'NO' if side == 'YES' else 'YES'}) of this market"
+        return "one position per game: already in this game on another market or side"
+
+    @classmethod
+    def from_trades(cls, trades):
+        b = cls()
+        for t in sorted(trades, key=lambda x: (x.get("ts") or 0)):
+            if t.get("filled"):
+                b.add(t["feed"], t["ticker"], t["side"])
+        return b
+
+
+def safety_audit(trades, since_ts):
+    """Violations among FILLED paper trades, per feed. Each later trade that breaks the rules counts once.
+    Returns {feed: {"new": n, "legacy": n, "items": [...]}} ('new' = entered at/after since_ts)."""
+    out = {f: {"new": 0, "legacy": 0, "items": []} for f in FEEDS}
+    for f in FEEDS:
+        book = PositionBook()
+        for t in sorted((x for x in trades if x.get("feed") == f and x.get("filled")), key=lambda x: (x.get("ts") or 0)):
+            why = book.block(f, t["ticker"], t["side"])
+            if why:
+                kind = "duplicate" if why.startswith("duplicate") else ("both-sides" if why.startswith("both") else "multi-entry game")
+                new = (t.get("ts") or 0) >= since_ts
+                out[f]["new" if new else "legacy"] += 1
+                out[f]["items"].append({"kind": kind, "game": t.get("game"), "ticker": t["ticker"], "side": t["side"],
+                                        "tsPt": t.get("tsPt"), "legacy": not new})
+            book.add(f, t["ticker"], t["side"])
+    return out
+
+
+def flag_legacy(trades, since_ts):
+    """Notes on pre-rule entries that break the rules (they stay open exactly as they were). Idempotent."""
+    n = 0
+    for f in FEEDS:
+        book = {}
+        for t in sorted((x for x in trades if x.get("feed") == f and x.get("filled") and (x.get("ts") or 0) < since_ts),
+                        key=lambda x: (x.get("ts") or 0)):
+            held = book.setdefault(game_key(t["ticker"]), [])
+            for h in held:
+                if h["ticker"] == t["ticker"] and h["side"] != t["side"]:
+                    note = (f"Legacy conflict (entered before the one-position-per-game rule, left open as is): holds both "
+                            f"{h['side']} ({h.get('tsPt')}) and {t['side']} ({t.get('tsPt')}) on this market.")
+                elif h["ticker"] == t["ticker"]:
+                    note = "Legacy duplicate (entered before the safety rules, left open as is)."
+                else:
+                    note = (f"Legacy: second entry in this game ({h['side']} {h['ticker'].split('-')[0]} at {h.get('tsPt')}); "
+                            "entered before the one-position-per-game rule, left open as is.")
+                for x in (h, t):
+                    if x.get("safetyNote") != note and not x.get("safetyNote"):
+                        x["safetyNote"] = note; n += 1
+            held.append(t)
+    return n
+
+
 # ---------------------------------------------------------------- default strategy (v1 seed)
 
 _COMMON = {

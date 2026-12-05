@@ -8,7 +8,9 @@ from __future__ import annotations
 import re
 from lib import (FRESH_START_TS, FRESH_START_PT, RAW_PRECISION, RAW_WHALE, SLIP_LIMIT, PAPER_STAKE, TRIAL_HOURS, load_picks, save_picks,
                  load_json, save_json, path, http_json, fetch_markets, side_ask, now_ts, pt_str, pt_day,
-                 contracts_for, kalshi_fee, load_feed_cfgs, load_paper, FEED_DEFAULTS, FEEDS, FEED_LABEL, KALSHI_FEED, POLY_FEED)
+                 contracts_for, kalshi_fee, load_feed_cfgs, load_paper, FEED_DEFAULTS, FEEDS, FEED_LABEL, KALSHI_FEED, POLY_FEED,
+                 PositionBook, flag_legacy, SAFETY_START_TS)
+import kalshi_match
 from feeds import whale_row, precision_slate_row, precision_rec_row
 import learn
 
@@ -57,6 +59,56 @@ def log_screen(screen_log, r, passed, reason, now, extra=None):
     f["entries"] = f["entries"][-SCREEN_KEEP:]
 
 
+PERMANENT_NO = ("Kalshi does not list", "market type Kalshi does not list", "Kalshi has no ")
+RECHECK_SECS = 3000       # a 'no' is looked at again about hourly while the game has not started
+RECHECK_WINDOW = 48 * 3600
+
+
+def update_kalshi_matches(picks, now):
+    """Polymarket Scanner picks: is there a Kalshi market for the same game and side? Tag each pick
+    kalshi_match yes/no (+ ticker/side/reason). Public Kalshi data only, no key. Never raises."""
+    cache = {}
+
+    def get_series(s):
+        if s not in cache:
+            cache[s] = kalshi_match.fetch_series(s)
+        return cache[s]
+
+    n_new = n_yes = 0
+    try:
+        for r in picks.values():
+            if r.get("feed") != POLY_FEED or r.get("backfilled") or (r.get("firstTs") or 0) < FRESH_START_TS:
+                continue
+            if r.get("mapped") and r.get("ticker"):
+                if r.get("kalshi_match") != "yes":
+                    r.update(kalshi_match="yes", kalshi_match_ticker=r["ticker"], kalshi_match_side=r["side"],
+                             kalshi_match_reason="the Polymarket Scanner already mapped it to this Kalshi market",
+                             kalshi_match_src="scanner mapping (public Kalshi market)", kalshi_match_ts=now)
+                    n_new += 1; n_yes += 1
+                continue
+            prev = r.get("kalshi_match")
+            if prev == "yes":
+                continue
+            if prev == "no":
+                reason = r.get("kalshi_match_reason") or ""
+                st = r.get("startTs") or 0
+                if reason.startswith("no league/game detail"):
+                    recheck = bool(r.get("slug"))  # the game slug showed up later: look again
+                else:
+                    recheck = (not reason.startswith(PERMANENT_NO) and now - (r.get("kalshi_match_ts") or 0) >= RECHECK_SECS
+                               and not (st and st <= now) and now - (r.get("firstTs") or now) <= RECHECK_WINDOW)
+                if not recheck:
+                    continue
+            m = kalshi_match.match_pick(r, get_series)
+            r.update(kalshi_match=m["match"], kalshi_match_ticker=m["ticker"], kalshi_match_side=m["side"],
+                     kalshi_match_reason=m["reason"], kalshi_match_src=m["src"], kalshi_match_ts=now,
+                     kalshi_match_checked=not m["reason"].startswith("no league/game detail"))
+            n_new += prev is None; n_yes += m["match"] == "yes"
+    except Exception as e:  # noqa: BLE001  (never let the match lookup stop the collector)
+        print("kalshi match lookup error:", e)
+    return n_new, n_yes
+
+
 def main():
     now = now_ts()
     picks = load_picks()
@@ -95,6 +147,10 @@ def main():
                 picks[rid] = row; new_ids.append(rid)
             continue
         old = picks[rid]
+        if p.get("slug") and not old.get("slug"):
+            old["slug"] = p["slug"]
+        if p.get("side") and not old.get("pmSide"):
+            old["pmSide"] = p["side"]
         if p.get("result") in ("W", "L") and old.get("resSrc") != "kalshi" and not old.get("result"):
             old["result"], old["resSrc"], old["settledTs"] = p["result"], "scanner", p.get("graded") or now
         nr = whale_row(p, old["firstTs"], old.get("backfilled", False))
@@ -123,6 +179,8 @@ def main():
             picks[row["id"]]["nb"] = row["nb"]  # Kalshi Scanner's own agree count (same feed)
         if row and row["id"] in picks and row.get("result") and not picks[row["id"]].get("result"):
             o = picks[row["id"]]; o["result"], o["resSrc"], o["settledTs"] = row["result"], "scanner", row["settledTs"]
+    # ---- Polymarket picks: matching Kalshi market (same game and side)?
+    km_new, km_yes = update_kalshi_matches(picks, now)
     # ---- live asks: every new mapped pick (signal-time ask), and the price at game start
     want = {picks[i]["ticker"] for i in new_ids if picks[i].get("mapped") and (picks[i].get("startTs") or 0) > now}
     closers = [r for r in picks.values() if r.get("mapped") and not r.get("backfilled") and r.get("closeAsk") is None
@@ -151,7 +209,8 @@ def main():
     cfgs = load_feed_cfgs(now)
     paper = load_paper()
     keys = {t["key"] for t in paper["trades"]}
-    n_fill = n_miss = 0
+    book = PositionBook.from_trades(paper["trades"])   # filled positions: one per game per feed
+    n_fill = n_miss = n_safe = 0
     if new_ids:
         medians = load_json(path("wallet_medians.json"), {})
         _, feats, books, _names = learn.build_features(picks, medians)
@@ -166,8 +225,16 @@ def main():
             key = f"{feed}|{r.get('ticker')}|{r.get('side')}|{pt_day(now)}"
             if ok and key in keys:
                 ok, reason = False, "already traded this ticker+side today"
+            if ok:
+                why = book.block(feed, r["ticker"], r["side"])
+                if why:
+                    ok, reason = False, why
+                    n_safe += 1
+            extra = {"version": fcfg.get("version", 1)}
+            if feed == POLY_FEED:
+                extra["kalshi_match"] = r.get("kalshi_match")
             if not ok:
-                log_screen(screen_log, r, False, reason, now, {"version": fcfg.get("version", 1)})
+                log_screen(screen_log, r, False, reason, now, extra)
                 continue
             ask = r.get("ask")
             limit = round(min(r["price"] + SLIP_LIMIT, r.get("maxPay") or 1), 4)
@@ -189,24 +256,41 @@ def main():
                  "game": r.get("q"), "label": r.get("label"), "league": r.get("league"), "kind": r.get("kind"),
                  "verdict": r.get("verdict"), "cappers": top, "why": "; ".join(why), "signalPrice": r["price"],
                  "maxPay": r.get("maxPay"), "limit": limit, "ask": ask, "filled": filled, "result": None, "pnl": None}
+            if feed == POLY_FEED:
+                t.update(kalshi_match=r.get("kalshi_match") or "no", kalshi_match_ticker=r.get("kalshi_match_ticker"))
             if filled:
                 c = contracts_for(ask)
                 t.update(fillPrice=ask, contracts=c, fee=kalshi_fee(c, ask), cost=round(c * ask, 2),
                          slip=round(ask - r["price"], 4))
                 n_fill += 1
+                book.add(feed, r["ticker"], r["side"])
             else:
                 t.update(missReason="no live ask" if ask is None else f"ask {ask*100:.0f}¢ over limit {limit*100:.0f}¢")
                 n_miss += 1
             paper["trades"].append(t); keys.add(key)
-            log_screen(screen_log, r, True, "passed", now, {"version": fcfg.get("version", 1), "filled": filled,
+            log_screen(screen_log, r, True, "passed", now, {**extra, "filled": filled,
                                                             "fillPrice": t.get("fillPrice"), "missReason": t.get("missReason"), "tradeKey": key})
+    # tag every Polymarket paper trade with its Kalshi match, flag legacy rule-breakers (left open as they were)
+    for t in paper["trades"]:
+        if t["feed"] == POLY_FEED:
+            src = next((picks[i] for i in t.get("pickIds") or [] if i in picks), None)
+            if src and src.get("kalshi_match"):
+                t["kalshi_match"], t["kalshi_match_ticker"] = src["kalshi_match"], src.get("kalshi_match_ticker")
+            elif "kalshi_match" not in t:
+                t["kalshi_match"] = "yes" if t.get("ticker") else "no"
+    flag_legacy(paper["trades"], SAFETY_START_TS)
+    paper["safetyRules"] = {"since": pt_str(SAFETY_START_TS), "sinceTs": SAFETY_START_TS,
+                            "rules": ["one position per game per feed (moneyline, spread and total of one game count as one game)",
+                                      "never YES and NO on the same market or game", "no duplicate of an identical position"],
+                            "note": "Trades entered before this moment are left open as they were and flagged (safetyNote)."}
     paper["stake"] = PAPER_STAKE
     save_json(path("paper.json"), paper)
     save_picks(picks)
     screen_log["updatedPt"] = pt_str(now); screen_log["updatedTs"] = now
     save_json(path("screen_log.json"), screen_log, indent=None)
     st["collector"] = {"lastRun": pt_str(now), "ts": now, "ok": not errors, "errors": errors, "newPicks": len(new_ids),
-                       "asksFetched": len(mk), "paperFills": n_fill, "paperMisses": n_miss}
+                       "asksFetched": len(mk), "paperFills": n_fill, "paperMisses": n_miss,
+                       "safetySkips": n_safe, "kalshiMatchNew": km_new, "kalshiMatchYesNew": km_yes}
     save_json(path("status.json"), st)
     print(f"collector: {len(new_ids)} new picks, {len(mk)} asks, {n_fill} fills, {n_miss} misses, errors={errors}")
 

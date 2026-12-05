@@ -58,6 +58,8 @@ def whale_row(p: dict, seen_ts: int, backfilled: bool) -> dict | None:
         "resSrc": "scanner" if res else None,
         "settledTs": p.get("graded") if res else None,
         "backfilled": backfilled,
+        "slug": p.get("slug"),          # Polymarket game slug + side kept so a Kalshi match can be looked up (added Dec 4)
+        "pmSide": p.get("side"),
     }
 
 

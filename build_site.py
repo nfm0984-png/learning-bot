@@ -3,7 +3,8 @@ from collections import defaultdict
 from lib import FEEDS, FEED_LABEL, load_paper, load_json, save_json, path, load_picks, now_ts, pt_str, pt_day, DOCS, TRIAL_HOURS, PAPER_STAKE
 import os
 from lib import load_feed_cfgs, FRESH_START_TS, FRESH_START_PT
-from learn import migrate_log
+from learn import migrate_log, fill_for
+import readiness
 import strategies
 
 PASS = {"min_wr": 60.0, "min_fill": 60.0, "max_slip_c": 2.0, "min_trades": 20, "max_day_share": 50.0}
@@ -116,6 +117,10 @@ def public_record(out, cfg, now):
                            "topSkip": sc["reasons"][0] if sc["reasons"] else None,
                            "w": b["w"], "l": b["l"], "open": b["open"], "pnl": b["pnl"], "fills": b["fills"], "misses": b["misses"],
                            "winRate": b["winRate"], "version": cfg["feeds"][f].get("version", 1)}
+    for f in FEEDS:
+        rd = (out.get("readiness") or {}).get("feeds", {}).get(f)
+        if rd:
+            rec["feeds"][f]["readiness"] = {"status": rd["status"], "passed": rd["passed"], "total": rd["total"]}
     c = out["byFeed"]["combined"]
     rec["combined"] = {"w": c["w"], "l": c["l"], "open": c["open"], "pnl": c["pnl"], "fills": c["fills"], "misses": c["misses"]}
     return rec
@@ -182,8 +187,10 @@ def main():
                      "orderPlacement": "None. No order code is wired in.", "paperStake": PAPER_STAKE,
                      "schedule": {"collector": "every 10 min", "grader": "hourly at :20", "learner": "every 30 min (:07 and :37)"}},
     }
+    out["readiness"] = readiness.build(trades, list(picks.values()), now, fill_for)   # added Dec 4: "Ready for live?" cards
     os.makedirs(DOCS, exist_ok=True)
     save_json(os.path.join(DOCS, "data.json"), out, indent=None)
+    save_json(os.path.join(DOCS, "readiness.json"), out["readiness"], indent=1)
     save_json(os.path.join(DOCS, "record.json"), public_record(out, cfg, now), indent=1)
     print("site data built")
 

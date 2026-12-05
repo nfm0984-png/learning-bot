@@ -50,3 +50,8 @@ footer{margin-top:20px}
 .toggle button.on{background:#7C5CFF;border-color:#7C5CFF;color:#fff}
 .tag.feed-k{background:#12324a;color:#7fd0ff}
 .tag.feed-p{background:#3a2150;color:#d3a8ff}
+
+.ready h2{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.rd-status{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--card2)}
+.rd-val{text-align:right;max-width:62%}
+@media(max-width:640px){.ready .checks li{flex-direction:column}.rd-val{text-align:left;max-width:100%}}

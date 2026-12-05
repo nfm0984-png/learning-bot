@@ -28,7 +28,7 @@ from datetime import datetime
 
 from lib import (PT, FRESH_START_TS, FRESH_START_PT, FEED_DEFAULTS, FEEDS, FEED_LABEL, KALSHI_FEED, POLY_FEED, load_feed_cfgs, SHRINK_K, COPY_MIN_N, COPY_SCORE, SKIP_SCORE, RECENT_N, RECENT_DAYS,
                  SLIP_LIMIT, BACKFILL_SLIP, load_picks, load_json, save_json, path, now_ts, pt_str,
-                 pt_day, trade_pnl, http_json, RAW_WHALE)
+                 pt_day, trade_pnl, http_json, RAW_WHALE, PositionBook)
 
 NORMAL_BAR = {"margin": 1.50, "val_pnl_min_exclusive": 0.0, "min_trades": 30, "min_val_trades": 10, "dd_cap": 25.0, "name": "normal"}
 LOOSE_BAR = {"margin": 0.25, "val_pnl_min_inclusive": 0.0, "min_trades": 15, "min_val_trades": 5, "dd_cap": 25.0, "name": "week-one loose"}
@@ -285,11 +285,12 @@ def metrics(trades):
 
 
 def evaluate(rows, feats, p, cut_ts):
+    """Replay one rule set. Respects the safety rules: one position per game (never both sides, no duplicates);
+    open (ungraded) entries still hold their game, only settled ones are scored."""
     seen = set()
+    book = PositionBook()
     tr, va = [], []
     for r in rows:
-        if r.get("result") not in ("W", "L"):
-            continue
         if not eligible(r, feats[r["id"]], p):
             continue
         key = (r["feed"], r["ticker"], r["side"], pt_day(r["firstTs"]))
@@ -298,6 +299,11 @@ def evaluate(rows, feats, p, cut_ts):
         seen.add(key)
         ok, price, _ = fill_for(r)
         if not ok:
+            continue
+        if book.block(r["feed"], r["ticker"], r["side"]):
+            continue
+        book.add(r["feed"], r["ticker"], r["side"])
+        if r.get("result") not in ("W", "L"):
             continue
         _, _, _, pnl = trade_pnl(price, r["result"] == "W")
         (tr if r["firstTs"] < cut_ts else va).append(pnl)
@@ -357,15 +363,19 @@ def candidate_grid(cur, rows, feats, cut_ts, feed):
     perf = defaultdict(lambda: [0, 0.0])
     loose = copy.deepcopy(cur); loose["blocked_leagues"] = []
     seen = set()
+    book = PositionBook()
     for r in rows:
-        if r.get("result") not in ("W", "L") or r["firstTs"] >= cut_ts or not eligible(r, feats[r["id"]], loose):
+        if r["firstTs"] >= cut_ts or not eligible(r, feats[r["id"]], loose):
             continue
         key = (r["feed"], r["ticker"], r["side"], pt_day(r["firstTs"]))
         if key in seen:
             continue
         seen.add(key)
         ok, price, _ = fill_for(r)
-        if ok:
+        if not ok or book.block(r["feed"], r["ticker"], r["side"]):
+            continue
+        book.add(r["feed"], r["ticker"], r["side"])
+        if r.get("result") in ("W", "L"):
             perf[r["league"]][0] += 1; perf[r["league"]][1] += trade_pnl(price, r["result"] == "W")[3]
     bad = sorted([(v[1], lg) for lg, v in perf.items() if v[0] >= 8 and v[1] < 0])[:3]
     for _, lg in bad:

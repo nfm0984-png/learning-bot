@@ -31,7 +31,7 @@ from collections import defaultdict
 from datetime import datetime
 
 from lib import (PT, FEED_DEFAULTS, FEEDS, KALSHI_FEED, POLY_FEED, FEED_LABEL, SHRINK_K, PAPER_STAKE,
-                 load_json, save_json, path, pt_str, pt_day, trade_pnl, FRESH_START_TS)
+                 load_json, save_json, path, pt_str, pt_day, trade_pnl, FRESH_START_TS, PositionBook)
 
 POOL_CAP = 8                 # challengers per feed
 MIN_AGE_PROMOTE = 3 * 3600   # a challenger must have shadowed for 3h+ before it can be champion
@@ -166,9 +166,10 @@ def replay(feed, rows, feats, p, cut_ts, eligible, fill_for):
     """Replay one rule set over the feed's own pre-screened picks. Returns the shadow book.
 
     Same trade identity as the live paper book: one trade per (feed, market, side, PT day),
-    $4 stake, Kalshi fees, same fill rules. Open (ungraded) picks count as open trades.
+    one position per game (PositionBook), $4 stake, Kalshi fees, same fill rules. Open (ungraded) picks count as open trades.
     """
     seen = set()
+    book = PositionBook()   # safety rules: one position per game, never both sides, no duplicates
     trades = []
     for r in rows:
         if r["feed"] != feed:
@@ -182,6 +183,9 @@ def replay(feed, rows, feats, p, cut_ts, eligible, fill_for):
         ok, price, _ = fill_for(r)
         if not ok:
             continue
+        if book.block(r["feed"], r["ticker"], r["side"]):
+            continue
+        book.add(r["feed"], r["ticker"], r["side"])
         res = r.get("result")
         if res in ("W", "L"):
             pnl = trade_pnl(price, res == "W")[3]
