@@ -1143,6 +1143,69 @@
      },
      "promoted": null,
      "note": "Kept v1: best challenger K-05 'Underdogs 30\u201350\u00a2': only 1 trades (need 15)"
+    },
+    {
+     "feed": "kalshi_scanner",
+     "t_pt": "Dec 5, 2026, 1:58 AM PT",
+     "ts": 1796464698,
+     "version": 1,
+     "bar": "week-one loose",
+     "rows": 22,
+     "settledMapped": 8,
+     "trainingOnlySettled": 0,
+     "candidates": 41,
+     "current": {
+      "train": {
+       "trade_count": 3,
+       "wins": 2,
+       "losses": 1,
+       "win_rate": 66.7,
+       "net_pnl": 1.18,
+       "max_drawdown_pct": 3.53,
+       "ending_equity": 101.18
+      },
+      "val": {
+       "trade_count": 1,
+       "wins": 1,
+       "losses": 0,
+       "win_rate": 100.0,
+       "net_pnl": 5.06,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 105.06
+      },
+      "overall": {
+       "trade_count": 4,
+       "wins": 3,
+       "losses": 1,
+       "win_rate": 75.0,
+       "net_pnl": 6.24,
+       "max_drawdown_pct": 3.53,
+       "ending_equity": 106.24
+      }
+     },
+     "pool": {
+      "challengers": 8,
+      "admitted": [
+       "K-15"
+      ],
+      "retired": [],
+      "prior": 0.05
+     },
+     "best": {
+      "name": "Cross: Strong+Good+Lean \u00b7 slate only \u00b7 20\u201380\u00a2 \u00b7 1h+ ahead",
+      "metrics": {
+       "trade_count": 4,
+       "wins": 4,
+       "losses": 0,
+       "win_rate": 100.0,
+       "net_pnl": 13.03,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 113.03
+      },
+      "shrunk": 0.2109
+     },
+     "promoted": null,
+     "note": "Kept v1: best challenger K-10 'Mix: slate only \u00b7 20\u201380\u00a2 \u00b7 1h+ ahead': only 3 trades (need 15)"
     }
    ]
   },
@@ -2281,9 +2344,72 @@
      },
      "promoted": null,
      "note": "Kept v1: best challenger P-04 'Whale size 2\u00d7 usual': only 0 trades (need 15)"
+    },
+    {
+     "feed": "polymarket_scanner",
+     "t_pt": "Dec 5, 2026, 1:58 AM PT",
+     "ts": 1796464698,
+     "version": 1,
+     "bar": "week-one loose",
+     "rows": 299,
+     "settledMapped": 26,
+     "trainingOnlySettled": 158,
+     "candidates": 43,
+     "current": {
+      "train": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      },
+      "val": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      },
+      "overall": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      }
+     },
+     "pool": {
+      "challengers": 8,
+      "admitted": [
+       "P-13"
+      ],
+      "retired": [],
+      "prior": 0.05
+     },
+     "best": {
+      "name": "Cross: any tier \u00b7 2\u00d7 usual stake",
+      "metrics": {
+       "trade_count": 1,
+       "wins": 1,
+       "losses": 0,
+       "win_rate": 100.0,
+       "net_pnl": 7.85,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 107.85
+      },
+      "shrunk": 0.1695
+     },
+     "promoted": null,
+     "note": "Kept v1: best challenger P-05 'No chasing': only 0 trades (need 15)"
     }
    ]
   }
  },
- "updated_pt": "Dec 5, 2026, 12:56 AM PT"
+ "updated_pt": "Dec 5, 2026, 1:58 AM PT"
 }
