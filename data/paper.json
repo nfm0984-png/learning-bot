@@ -817,6 +817,201 @@
    "fee": 0.17,
    "cost": 4.0,
    "slip": 0.0
+  },
+  {
+   "key": "polymarket_scanner|KXNCAAMBGAME-26DEC05NEBCREI-CREI|YES|2026-12-05",
+   "feed": "polymarket_scanner",
+   "ticker": "KXNCAAMBGAME-26DEC05NEBCREI-CREI",
+   "side": "YES",
+   "srcs": [
+    "polymarket_scanner"
+   ],
+   "pickIds": [
+    "pm|0x11bc44107d753fc7d88f9507c73b83a2f6c8a31aa8bf12d474eb1b85c311195a:no"
+   ],
+   "version": 1,
+   "ts": 1796485145,
+   "tsPt": "Dec 5, 2026, 7:39 AM PT",
+   "startTs": 1796493600,
+   "game": "Nebraska Cornhuskers vs. Creighton Bluejays",
+   "label": "Creighton",
+   "league": "CBB",
+   "kind": "moneyline",
+   "verdict": "GOLDEN",
+   "cappers": [
+    "mde4life1986"
+   ],
+   "why": "Polymarket Scanner Golden; 1 backer(s); best capper score +5.0% on the Polymarket Scanner board (n=0)",
+   "signalPrice": 0.56,
+   "maxPay": 0.61,
+   "limit": 0.58,
+   "ask": 0.57,
+   "filled": true,
+   "result": null,
+   "pnl": null,
+   "kalshi_match": "yes",
+   "kalshi_match_ticker": "KXNCAAMBGAME-26DEC05NEBCREI-CREI",
+   "fillPrice": 0.57,
+   "contracts": 7,
+   "fee": 0.13,
+   "cost": 3.99,
+   "slip": 0.01
+  },
+  {
+   "key": "polymarket_scanner|KXNCAAMBGAME-26DEC05WASHUTAH-UTAH|YES|2026-12-05",
+   "feed": "polymarket_scanner",
+   "ticker": "KXNCAAMBGAME-26DEC05WASHUTAH-UTAH",
+   "side": "YES",
+   "srcs": [
+    "polymarket_scanner"
+   ],
+   "pickIds": [
+    "pm|0x25c1e78909deae31d3910a7e9052a155fc296124a2c8e9e5b598e46e6ae58eba:no"
+   ],
+   "version": 1,
+   "ts": 1796485145,
+   "tsPt": "Dec 5, 2026, 7:39 AM PT",
+   "startTs": 1796500800,
+   "game": "Washington Huskies vs. Utah Utes",
+   "label": "Utah",
+   "league": "CBB",
+   "kind": "moneyline",
+   "verdict": "GOLDEN",
+   "cappers": [
+    "mde4life1986"
+   ],
+   "why": "Polymarket Scanner Golden; 1 backer(s); best capper score +5.0% on the Polymarket Scanner board (n=0)",
+   "signalPrice": 0.55,
+   "maxPay": 0.6,
+   "limit": 0.57,
+   "ask": 0.56,
+   "filled": true,
+   "result": null,
+   "pnl": null,
+   "kalshi_match": "yes",
+   "kalshi_match_ticker": "KXNCAAMBGAME-26DEC05WASHUTAH-UTAH",
+   "fillPrice": 0.56,
+   "contracts": 7,
+   "fee": 0.13,
+   "cost": 3.92,
+   "slip": 0.01
+  },
+  {
+   "key": "polymarket_scanner|KXSERIEAGAME-26DEC05FROINT-INT|YES|2026-12-05",
+   "feed": "polymarket_scanner",
+   "ticker": "KXSERIEAGAME-26DEC05FROINT-INT",
+   "side": "YES",
+   "srcs": [
+    "polymarket_scanner"
+   ],
+   "pickIds": [
+    "pm|0x59bfcdc6fb4a3694a9e5cfb68aeaad51a819e89790fcdea7a3dc377dd1397142:yes"
+   ],
+   "version": 1,
+   "ts": 1796485145,
+   "tsPt": "Dec 5, 2026, 7:39 AM PT",
+   "startTs": 1796490000,
+   "game": "Will FC Internazionale Milano win on 2026-12-05?",
+   "label": "Inter",
+   "league": "SEA",
+   "kind": "moneyline",
+   "verdict": "GOLDEN",
+   "cappers": [
+    "darkumbreon88"
+   ],
+   "why": "Polymarket Scanner Golden; 1 backer(s); best capper score +5.0% on the Polymarket Scanner board (n=0); stake 1.0\u00d7 usual",
+   "signalPrice": 0.65,
+   "maxPay": 0.7,
+   "limit": 0.67,
+   "ask": 0.65,
+   "filled": true,
+   "result": null,
+   "pnl": null,
+   "kalshi_match": "yes",
+   "kalshi_match_ticker": "KXSERIEAGAME-26DEC05FROINT-INT",
+   "fillPrice": 0.65,
+   "contracts": 6,
+   "fee": 0.1,
+   "cost": 3.9,
+   "slip": 0.0
+  },
+  {
+   "key": "polymarket_scanner|KXNCAAMBGAME-26DEC05OHIOCMU-OHIO|YES|2026-12-05",
+   "feed": "polymarket_scanner",
+   "ticker": "KXNCAAMBGAME-26DEC05OHIOCMU-OHIO",
+   "side": "YES",
+   "srcs": [
+    "polymarket_scanner"
+   ],
+   "pickIds": [
+    "pm|0xe67cd7479f7808a3cfe58044b090a7efb4e73d02d2dff920456209333356f137:yes"
+   ],
+   "version": 1,
+   "ts": 1796485145,
+   "tsPt": "Dec 5, 2026, 7:39 AM PT",
+   "startTs": 1796500800,
+   "game": "Ohio Bobcats vs. Central Michigan Chippewas",
+   "label": "Ohio",
+   "league": "CBB",
+   "kind": "moneyline",
+   "verdict": "GOLDEN",
+   "cappers": [
+    "mde4life1986"
+   ],
+   "why": "Polymarket Scanner Golden; 1 backer(s); best capper score +5.0% on the Polymarket Scanner board (n=0)",
+   "signalPrice": 0.58,
+   "maxPay": 0.63,
+   "limit": 0.6,
+   "ask": 0.6,
+   "filled": true,
+   "result": null,
+   "pnl": null,
+   "kalshi_match": "yes",
+   "kalshi_match_ticker": "KXNCAAMBGAME-26DEC05OHIOCMU-OHIO",
+   "fillPrice": 0.6,
+   "contracts": 6,
+   "fee": 0.11,
+   "cost": 3.6,
+   "slip": 0.02
+  },
+  {
+   "key": "polymarket_scanner|KXNCAAMBTOTAL-26DEC05SMUDEP-147|NO|2026-12-05",
+   "feed": "polymarket_scanner",
+   "ticker": "KXNCAAMBTOTAL-26DEC05SMUDEP-147",
+   "side": "NO",
+   "srcs": [
+    "polymarket_scanner"
+   ],
+   "pickIds": [
+    "pm|0xe8a6cba2a7af26edd0a1446cdb3fc9dfceaf2b2add32a9ef06ac8f6f49cd7701:no"
+   ],
+   "version": 1,
+   "ts": 1796485145,
+   "tsPt": "Dec 5, 2026, 7:39 AM PT",
+   "startTs": 1796509800,
+   "game": "SMU Mustangs vs. DePaul Blue Demons: O/U 146.5",
+   "label": "Over 146.5 points",
+   "league": "CBB",
+   "kind": "total",
+   "verdict": "GOLDEN",
+   "cappers": [
+    "mde4life1986"
+   ],
+   "why": "Polymarket Scanner Golden; 1 backer(s); best capper score +5.0% on the Polymarket Scanner board (n=0)",
+   "signalPrice": 0.55,
+   "maxPay": 0.6,
+   "limit": 0.57,
+   "ask": 0.55,
+   "filled": true,
+   "result": null,
+   "pnl": null,
+   "kalshi_match": "yes",
+   "kalshi_match_ticker": "KXNCAAMBTOTAL-26DEC05SMUDEP-147",
+   "fillPrice": 0.55,
+   "contracts": 7,
+   "fee": 0.13,
+   "cost": 3.85,
+   "slip": 0.0
   }
  ],
  "stake": 4.0,

@@ -5,17 +5,17 @@
   "note": "All learner data reset; backup/2026-12-04 holds the encrypted pre-reset copy."
  },
  "collector": {
-  "lastRun": "Dec 5, 2026, 6:59 AM PT",
-  "ts": 1796482758,
+  "lastRun": "Dec 5, 2026, 7:39 AM PT",
+  "ts": 1796485145,
   "ok": true,
   "errors": [],
-  "newPicks": 0,
-  "asksFetched": 9,
-  "paperFills": 0,
+  "newPicks": 129,
+  "asksFetched": 26,
+  "paperFills": 5,
   "paperMisses": 0,
   "safetySkips": 0,
-  "kalshiMatchNew": 0,
-  "kalshiMatchYesNew": 0
+  "kalshiMatchNew": 128,
+  "kalshiMatchYesNew": 81
  },
  "grader": {
   "lastRun": "Dec 5, 2026, 7:02 AM PT",
