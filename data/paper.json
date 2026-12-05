@@ -36,7 +36,9 @@
    "contracts": 5,
    "fee": 0.08,
    "cost": 3.4,
-   "slip": 0.0
+   "slip": 0.0,
+   "kalshi_match": "yes",
+   "kalshi_match_ticker": "KXSERIEAGAME-26DEC05MONCOM-COM"
   },
   {
    "key": "kalshi_scanner|KXNBAGAME-26DEC04PHIATL-ATL|YES|2026-12-04",
@@ -73,7 +75,8 @@
    "cost": 3.92,
    "slip": 0.0,
    "settledTs": 1796440986,
-   "settledPt": "Dec 4, 2026, 7:23 PM PT"
+   "settledPt": "Dec 4, 2026, 7:23 PM PT",
+   "safetyNote": "Legacy: second entry in this game (YES KXNBAGAME at Dec 4, 2026, 10:32 AM PT); entered before the one-position-per-game rule, left open as is."
   },
   {
    "key": "kalshi_scanner|KXCS2GAME-26DEC050100VITNIP-VIT|YES|2026-12-04",
@@ -182,7 +185,8 @@
    "cost": 3.78,
    "slip": 0.0,
    "settledTs": 1796440986,
-   "settledPt": "Dec 4, 2026, 7:23 PM PT"
+   "settledPt": "Dec 4, 2026, 7:23 PM PT",
+   "safetyNote": "Legacy: second entry in this game (YES KXNBAGAME at Dec 4, 2026, 10:32 AM PT); entered before the one-position-per-game rule, left open as is."
   },
   {
    "key": "kalshi_scanner|KXCS2GAME-26DEC050100LGCNEMI-LGC|YES|2026-12-04",
@@ -287,7 +291,8 @@
    "contracts": 8,
    "fee": 0.14,
    "cost": 4.0,
-   "slip": 0.0
+   "slip": 0.0,
+   "safetyNote": "Legacy conflict (entered before the one-position-per-game rule, left open as is): holds both NO (Dec 4, 2026, 8:26 PM PT) and YES (Dec 4, 2026, 9:28 PM PT) on this market."
   },
   {
    "key": "kalshi_scanner|KXNBATOTAL-26DEC05BOSDET-209|YES|2026-12-04",
@@ -392,7 +397,8 @@
    "contracts": 7,
    "fee": 0.13,
    "cost": 3.57,
-   "slip": 0.0
+   "slip": 0.0,
+   "safetyNote": "Legacy conflict (entered before the one-position-per-game rule, left open as is): holds both NO (Dec 4, 2026, 8:26 PM PT) and YES (Dec 4, 2026, 9:28 PM PT) on this market."
   },
   {
    "key": "kalshi_scanner|KXLALIGATOTAL-26DEC05BARRCC-4|NO|2026-12-04",
@@ -498,10 +504,55 @@
    "fee": 0.13,
    "cost": 3.64,
    "slip": 0.01
+  },
+  {
+   "key": "kalshi_scanner|KXLIGUE1GAME-26DEC05RCSFCL-RCS|YES|2026-12-04",
+   "feed": "kalshi_scanner",
+   "ticker": "KXLIGUE1GAME-26DEC05RCSFCL-RCS",
+   "side": "YES",
+   "srcs": [
+    "kalshi_scanner"
+   ],
+   "pickIds": [
+    "ks|2026-12-04|KXLIGUE1GAME-26DEC05RCSFCL-RCS|YES"
+   ],
+   "version": 1,
+   "ts": 1796456164,
+   "tsPt": "Dec 4, 2026, 11:36 PM PT",
+   "startTs": 1796499900,
+   "game": "Strasbourg vs Lorient",
+   "label": "YES \u00b7 Strasbourg Alsace",
+   "league": "LIGUE1",
+   "kind": "moneyline",
+   "verdict": "GOOD",
+   "cappers": [],
+   "why": "Kalshi Scanner GOOD; 1 backer(s)",
+   "signalPrice": 0.46,
+   "maxPay": 0.6,
+   "limit": 0.48,
+   "ask": 0.46,
+   "filled": true,
+   "result": null,
+   "pnl": null,
+   "fillPrice": 0.46,
+   "contracts": 8,
+   "fee": 0.14,
+   "cost": 3.68,
+   "slip": 0.0
   }
  ],
  "stake": 4.0,
  "freshStartPt": "Dec 4, 2026, 8:15 AM PT",
  "note": "Paper book restarted at the fresh start. Pre-reset book is in backup/2026-12-04 (it had 0 trades).",
- "gradedAt": "Dec 4, 2026, 9:23 PM PT"
+ "gradedAt": "Dec 4, 2026, 9:23 PM PT",
+ "safetyRules": {
+  "since": "Dec 4, 2026, 11:29 PM PT",
+  "sinceTs": 1796455749,
+  "rules": [
+   "one position per game per feed (moneyline, spread and total of one game count as one game)",
+   "never YES and NO on the same market or game",
+   "no duplicate of an identical position"
+  ],
+  "note": "Trades entered before this moment are left open as they were and flagged (safetyNote)."
+ }
 }

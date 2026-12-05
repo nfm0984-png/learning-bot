@@ -1,0 +1,146 @@
+{
+ "updatedPt": "Dec 4, 2026, 11:36 PM PT",
+ "updatedTs": 1796456177,
+ "safetyRulesSince": "Dec 4, 2026, 11:29 PM PT",
+ "note": "Paper only. 'Ready' only means every check passes and Noel should be asked; nothing ever turns live by itself.",
+ "feeds": {
+  "kalshi_scanner": {
+   "feed": "kalshi_scanner",
+   "label": "Kalshi Scanner",
+   "status": "Not ready",
+   "passed": 1,
+   "total": 4,
+   "checks": [
+    {
+     "id": "settled",
+     "name": "30+ settled picks",
+     "ok": false,
+     "value": "3 of 30 settled (1\u20132)"
+    },
+    {
+     "id": "profit",
+     "name": "Up after fees",
+     "ok": false,
+     "value": "-$3.67 on 3 settled at $4"
+    },
+    {
+     "id": "beats",
+     "name": "Beats the scanner's plain picks (same window)",
+     "ok": false,
+     "value": "learner -$3.67 (3) vs plain -$0.58 (4 settled of 20 picks)"
+    },
+    {
+     "id": "rules",
+     "name": "No both-sides or duplicate entries",
+     "ok": true,
+     "value": "0 since the safety rules \u00b7 2 legacy entries flagged (before the rules)"
+    }
+   ],
+   "settled": 3,
+   "w": 1,
+   "l": 2,
+   "pnl": -3.67,
+   "baseline": {
+    "picks": 20,
+    "settled": 4,
+    "w": 2,
+    "l": 2,
+    "open": 16,
+    "pnl": -0.58,
+    "perPick": -0.145
+   },
+   "safety": {
+    "new": 0,
+    "legacy": 2,
+    "items": [
+     {
+      "kind": "multi-entry game",
+      "game": "Atlanta Hawks vs Philadelphia 76ers",
+      "ticker": "KXNBASPREAD-26DEC04PHIATL-ATL2",
+      "side": "NO",
+      "tsPt": "Dec 4, 2026, 2:08 PM PT",
+      "legacy": true
+     },
+     {
+      "kind": "both-sides",
+      "game": "Villarreal vs Real Sociedad",
+      "ticker": "KXLALIGAGAME-26DEC05VILRSO-VIL",
+      "side": "YES",
+      "tsPt": "Dec 4, 2026, 9:28 PM PT",
+      "legacy": true
+     }
+    ]
+   },
+   "kalshiMatch": null,
+   "next": "Still learning on paper: 30+ settled picks; Up after fees; Beats the scanner's plain picks (same window)"
+  },
+  "polymarket_scanner": {
+   "feed": "polymarket_scanner",
+   "label": "Polymarket Scanner",
+   "status": "Not ready",
+   "passed": 1,
+   "total": 5,
+   "checks": [
+    {
+     "id": "settled",
+     "name": "30+ settled picks",
+     "ok": false,
+     "value": "0 of 30 settled (0\u20130)"
+    },
+    {
+     "id": "profit",
+     "name": "Up after fees",
+     "ok": false,
+     "value": "+$0.00 on 0 settled at $4"
+    },
+    {
+     "id": "beats",
+     "name": "Beats the scanner's plain picks (same window)",
+     "ok": false,
+     "value": "learner +$0.00 (0) vs plain -$6.90 (3 settled of 40 picks)"
+    },
+    {
+     "id": "rules",
+     "name": "No both-sides or duplicate entries",
+     "ok": true,
+     "value": "0 since the safety rules"
+    },
+    {
+     "id": "kalshi",
+     "name": "Picks it trades have a matching Kalshi market (90%+)",
+     "ok": false,
+     "value": "1 of 1 paper trades (100%), needs 5+ to judge \u00b7 all scanner picks: 87 of 268 (32%)"
+    }
+   ],
+   "settled": 0,
+   "w": 0,
+   "l": 0,
+   "pnl": 0,
+   "baseline": {
+    "picks": 40,
+    "settled": 3,
+    "w": 1,
+    "l": 2,
+    "open": 37,
+    "pnl": -6.9,
+    "perPick": -2.3
+   },
+   "safety": {
+    "new": 0,
+    "legacy": 0,
+    "items": []
+   },
+   "kalshiMatch": {
+    "tradedPicks": 1,
+    "tradedWithMatch": 1,
+    "tradedShare": 1.0,
+    "allPicks": 273,
+    "checked": 268,
+    "withMatch": 87,
+    "allShare": 0.325,
+    "unchecked": 5
+   },
+   "next": "Still learning on paper: 30+ settled picks; Up after fees; Beats the scanner's plain picks (same window); Picks it trades have a matching Kalshi market (90%+)"
+  }
+ }
+}
