@@ -105,13 +105,15 @@
    "limit": 0.82,
    "ask": 0.8,
    "filled": true,
-   "result": null,
-   "pnl": null,
+   "result": "W",
+   "pnl": 0.94,
    "fillPrice": 0.8,
    "contracts": 5,
    "fee": 0.06,
    "cost": 4.0,
-   "slip": 0.0
+   "slip": 0.0,
+   "settledTs": 1796462039,
+   "settledPt": "Dec 5, 2026, 1:13 AM PT"
   },
   {
    "key": "kalshi_scanner|KXSERIEAGAME-26DEC04BFCROM-ROM|YES|2026-12-04",
@@ -215,13 +217,15 @@
    "limit": 0.44,
    "ask": 0.42,
    "filled": true,
-   "result": null,
-   "pnl": null,
+   "result": "W",
+   "pnl": 5.06,
    "fillPrice": 0.42,
    "contracts": 9,
    "fee": 0.16,
    "cost": 3.78,
-   "slip": 0.0
+   "slip": 0.0,
+   "settledTs": 1796462039,
+   "settledPt": "Dec 5, 2026, 1:13 AM PT"
   },
   {
    "key": "kalshi_scanner|KXLALIGA2TOTAL-26DEC05ANDOVI-3|YES|2026-12-04",
@@ -544,7 +548,7 @@
  "stake": 4.0,
  "freshStartPt": "Dec 4, 2026, 8:15 AM PT",
  "note": "Paper book restarted at the fresh start. Pre-reset book is in backup/2026-12-04 (it had 0 trades).",
- "gradedAt": "Dec 4, 2026, 11:38 PM PT",
+ "gradedAt": "Dec 5, 2026, 1:13 AM PT",
  "safetyRules": {
   "since": "Dec 4, 2026, 11:29 PM PT",
   "sinceTs": 1796455749,

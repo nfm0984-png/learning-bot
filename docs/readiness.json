@@ -1,6 +1,6 @@
 {
- "updatedPt": "Dec 5, 2026, 12:56 AM PT",
- "updatedTs": 1796461011,
+ "updatedPt": "Dec 5, 2026, 1:14 AM PT",
+ "updatedTs": 1796462040,
  "safetyRulesSince": "Dec 4, 2026, 11:29 PM PT",
  "note": "Paper only. 'Ready' only means every check passes and Noel should be asked; nothing ever turns live by itself.",
  "feeds": {
@@ -8,26 +8,26 @@
    "feed": "kalshi_scanner",
    "label": "Kalshi Scanner",
    "status": "Not ready",
-   "passed": 1,
+   "passed": 2,
    "total": 4,
    "checks": [
     {
      "id": "settled",
      "name": "30+ settled picks",
      "ok": false,
-     "value": "3 of 30 settled (1\u20132)"
+     "value": "5 of 30 settled (3\u20132)"
     },
     {
      "id": "profit",
      "name": "Up after fees",
-     "ok": false,
-     "value": "-$3.67 on 3 settled at $4"
+     "ok": true,
+     "value": "+$2.33 on 5 settled at $4"
     },
     {
      "id": "beats",
      "name": "Beats the scanner's plain picks (same window)",
      "ok": false,
-     "value": "learner -$3.67 (3) vs plain -$0.58 (4 settled of 20 picks)"
+     "value": "learner +$2.33 (5) vs plain +$5.42 (6 settled of 20 picks)"
     },
     {
      "id": "rules",
@@ -36,18 +36,18 @@
      "value": "0 since the safety rules \u00b7 2 legacy entries flagged (before the rules)"
     }
    ],
-   "settled": 3,
-   "w": 1,
+   "settled": 5,
+   "w": 3,
    "l": 2,
-   "pnl": -3.67,
+   "pnl": 2.33,
    "baseline": {
     "picks": 20,
-    "settled": 4,
-    "w": 2,
+    "settled": 6,
+    "w": 4,
     "l": 2,
-    "open": 16,
-    "pnl": -0.58,
-    "perPick": -0.145
+    "open": 14,
+    "pnl": 5.42,
+    "perPick": 0.903
    },
    "safety": {
     "new": 0,
@@ -72,7 +72,7 @@
     ]
    },
    "kalshiMatch": null,
-   "next": "Still learning on paper: 30+ settled picks; Up after fees; Beats the scanner's plain picks (same window)"
+   "next": "Still learning on paper: 30+ settled picks; Beats the scanner's plain picks (same window)"
   },
   "polymarket_scanner": {
    "feed": "polymarket_scanner",
