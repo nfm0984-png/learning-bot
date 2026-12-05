@@ -1,7 +1,7 @@
 {
  "source": "learning-bot",
- "generatedPt": "Dec 5, 2026, 6:15 AM PT",
- "generatedTs": 1796480137,
+ "generatedPt": "Dec 5, 2026, 6:59 AM PT",
+ "generatedTs": 1796482759,
  "freshStartTs": 1796400900,
  "freshStartPt": "Dec 4, 2026, 8:15 AM PT",
  "unit": "$4 paper per passed pick",
@@ -32,7 +32,7 @@
    "version": 1,
    "readiness": {
     "status": "Not ready",
-    "passed": 2,
+    "passed": 3,
     "total": 4
    }
   },

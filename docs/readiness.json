@@ -1,6 +1,6 @@
 {
- "updatedPt": "Dec 5, 2026, 6:15 AM PT",
- "updatedTs": 1796480137,
+ "updatedPt": "Dec 5, 2026, 6:59 AM PT",
+ "updatedTs": 1796482759,
  "safetyRulesSince": "Dec 4, 2026, 11:29 PM PT",
  "note": "Paper only. 'Ready' only means every check passes and Noel should be asked; nothing ever turns live by itself.",
  "feeds": {
@@ -8,7 +8,7 @@
    "feed": "kalshi_scanner",
    "label": "Kalshi Scanner",
    "status": "Not ready",
-   "passed": 2,
+   "passed": 3,
    "total": 4,
    "checks": [
     {
@@ -26,8 +26,8 @@
     {
      "id": "beats",
      "name": "Beats the scanner's plain picks (same window)",
-     "ok": false,
-     "value": "learner +$2.33 (5) vs plain +$5.42 (6 settled of 23 picks)"
+     "ok": true,
+     "value": "learner +$2.33 (5) vs plain +$1.44 (7 settled of 23 picks)"
     },
     {
      "id": "rules",
@@ -42,12 +42,12 @@
    "pnl": 2.33,
    "baseline": {
     "picks": 23,
-    "settled": 6,
+    "settled": 7,
     "w": 4,
-    "l": 2,
-    "open": 17,
-    "pnl": 5.42,
-    "perPick": 0.903
+    "l": 3,
+    "open": 16,
+    "pnl": 1.44,
+    "perPick": 0.206
    },
    "safety": {
     "new": 0,
@@ -72,7 +72,7 @@
     ]
    },
    "kalshiMatch": null,
-   "next": "Still learning on paper: 30+ settled picks; Beats the scanner's plain picks (same window)"
+   "next": "Still learning on paper: 30+ settled picks"
   },
   "polymarket_scanner": {
    "feed": "polymarket_scanner",
