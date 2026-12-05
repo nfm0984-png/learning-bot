@@ -543,6 +543,280 @@
    "fee": 0.14,
    "cost": 3.68,
    "slip": 0.0
+  },
+  {
+   "key": "polymarket_scanner|KXNFLGAME-26DEC06WASTEN-TEN|YES|2026-12-05",
+   "feed": "polymarket_scanner",
+   "ticker": "KXNFLGAME-26DEC06WASTEN-TEN",
+   "side": "YES",
+   "srcs": [
+    "polymarket_scanner"
+   ],
+   "pickIds": [
+    "pm|0x68fb983dcdd1b913ac40514df86c811f904adddbe751fe2a0599d08e638d4f3f:no"
+   ],
+   "version": 1,
+   "ts": 1796466404,
+   "tsPt": "Dec 5, 2026, 2:26 AM PT",
+   "startTs": 1796580000,
+   "game": "Commanders vs. Titans",
+   "label": "Tennessee",
+   "league": "NFL",
+   "kind": "moneyline",
+   "verdict": "GOLDEN",
+   "cappers": [
+    "lightotunnel35"
+   ],
+   "why": "Polymarket Scanner Golden; 1 backer(s); best capper score +5.0% on the Polymarket Scanner board (n=0)",
+   "signalPrice": 0.35,
+   "maxPay": 0.4,
+   "limit": 0.37,
+   "ask": 0.35,
+   "filled": true,
+   "result": null,
+   "pnl": null,
+   "kalshi_match": "yes",
+   "kalshi_match_ticker": "KXNFLGAME-26DEC06WASTEN-TEN",
+   "fillPrice": 0.35,
+   "contracts": 11,
+   "fee": 0.18,
+   "cost": 3.85,
+   "slip": 0.0
+  },
+  {
+   "key": "polymarket_scanner|KXNFLSPREAD-26DEC06LACTB-TB7|YES|2026-12-05",
+   "feed": "polymarket_scanner",
+   "ticker": "KXNFLSPREAD-26DEC06LACTB-TB7",
+   "side": "YES",
+   "srcs": [
+    "polymarket_scanner"
+   ],
+   "pickIds": [
+    "pm|0x69984a75429fe5f746c418911d5d1bff688c3d818ceb722b629089ce8a3da21b:yes"
+   ],
+   "version": 1,
+   "ts": 1796466404,
+   "tsPt": "Dec 5, 2026, 2:26 AM PT",
+   "startTs": 1796580000,
+   "game": "Spread: Buccaneers (-6.5)",
+   "label": "Tampa Bay wins by over 6.5 points",
+   "league": "NFL",
+   "kind": "spread",
+   "verdict": "GOLDEN",
+   "cappers": [
+    "darkumbreon88"
+   ],
+   "why": "Polymarket Scanner Golden; 1 backer(s); best capper score +5.0% on the Polymarket Scanner board (n=0)",
+   "signalPrice": 0.49,
+   "maxPay": 0.54,
+   "limit": 0.51,
+   "ask": 0.49,
+   "filled": true,
+   "result": null,
+   "pnl": null,
+   "kalshi_match": "yes",
+   "kalshi_match_ticker": "KXNFLSPREAD-26DEC06LACTB-TB7",
+   "fillPrice": 0.49,
+   "contracts": 8,
+   "fee": 0.14,
+   "cost": 3.92,
+   "slip": 0.0
+  },
+  {
+   "key": "polymarket_scanner|KXNFLGAME-26DEC06PHIARI-PHI|YES|2026-12-05",
+   "feed": "polymarket_scanner",
+   "ticker": "KXNFLGAME-26DEC06PHIARI-PHI",
+   "side": "YES",
+   "srcs": [
+    "polymarket_scanner"
+   ],
+   "pickIds": [
+    "pm|0x6add09720e46f7439a377243a4678e2300ce50c16f0bd5e62ada7d61c26695a2:yes"
+   ],
+   "version": 1,
+   "ts": 1796466404,
+   "tsPt": "Dec 5, 2026, 2:26 AM PT",
+   "startTs": 1796591100,
+   "game": "Eagles vs. Cardinals",
+   "label": "Philadelphia",
+   "league": "NFL",
+   "kind": "moneyline",
+   "verdict": "GOLDEN",
+   "cappers": [
+    "darkumbreon88"
+   ],
+   "why": "Polymarket Scanner Golden; 1 backer(s); best capper score +5.0% on the Polymarket Scanner board (n=0)",
+   "signalPrice": 0.66,
+   "maxPay": 0.71,
+   "limit": 0.68,
+   "ask": 0.66,
+   "filled": true,
+   "result": null,
+   "pnl": null,
+   "kalshi_match": "yes",
+   "kalshi_match_ticker": "KXNFLGAME-26DEC06PHIARI-PHI",
+   "fillPrice": 0.66,
+   "contracts": 6,
+   "fee": 0.1,
+   "cost": 3.96,
+   "slip": 0.0
+  },
+  {
+   "key": "polymarket_scanner|KXNFLSPREAD-26DEC06DETATL-DET7|YES|2026-12-05",
+   "feed": "polymarket_scanner",
+   "ticker": "KXNFLSPREAD-26DEC06DETATL-DET7",
+   "side": "YES",
+   "srcs": [
+    "polymarket_scanner"
+   ],
+   "pickIds": [
+    "pm|0xb56f87870d55f5fe7c025c3b1953361bb91f69d79ab22dff3e19556c0b1b7bf3:yes"
+   ],
+   "version": 1,
+   "ts": 1796466404,
+   "tsPt": "Dec 5, 2026, 2:26 AM PT",
+   "startTs": 1796580000,
+   "game": "Spread: Lions (-6.5)",
+   "label": "Detroit wins by over 6.5 points",
+   "league": "NFL",
+   "kind": "spread",
+   "verdict": "GOLDEN",
+   "cappers": [
+    "mde4life1986"
+   ],
+   "why": "Polymarket Scanner Golden; 1 backer(s); best capper score +5.0% on the Polymarket Scanner board (n=0)",
+   "signalPrice": 0.52,
+   "maxPay": 0.57,
+   "limit": 0.54,
+   "ask": 0.52,
+   "filled": true,
+   "result": null,
+   "pnl": null,
+   "kalshi_match": "yes",
+   "kalshi_match_ticker": "KXNFLSPREAD-26DEC06DETATL-DET7",
+   "fillPrice": 0.52,
+   "contracts": 7,
+   "fee": 0.13,
+   "cost": 3.64,
+   "slip": 0.0
+  },
+  {
+   "key": "polymarket_scanner|KXNFLGAME-26DEC06BUFNE-BUF|YES|2026-12-05",
+   "feed": "polymarket_scanner",
+   "ticker": "KXNFLGAME-26DEC06BUFNE-BUF",
+   "side": "YES",
+   "srcs": [
+    "polymarket_scanner"
+   ],
+   "pickIds": [
+    "pm|0xc8f1e6417c20725c352687c360f76b00bf9cde06dac085e1ee7510d74062d465:yes"
+   ],
+   "version": 1,
+   "ts": 1796466404,
+   "tsPt": "Dec 5, 2026, 2:26 AM PT",
+   "startTs": 1796592300,
+   "game": "Bills vs. Patriots",
+   "label": "Buffalo",
+   "league": "NFL",
+   "kind": "moneyline",
+   "verdict": "GOLDEN",
+   "cappers": [
+    "darkumbreon88",
+    "VeryLucky888"
+   ],
+   "why": "Polymarket Scanner Golden; 2 backer(s); best capper score +5.0% on the Polymarket Scanner board (n=0); stake 2.7\u00d7 usual",
+   "signalPrice": 0.8,
+   "maxPay": 0.85,
+   "limit": 0.82,
+   "ask": 0.8,
+   "filled": true,
+   "result": null,
+   "pnl": null,
+   "kalshi_match": "yes",
+   "kalshi_match_ticker": "KXNFLGAME-26DEC06BUFNE-BUF",
+   "fillPrice": 0.8,
+   "contracts": 5,
+   "fee": 0.06,
+   "cost": 4.0,
+   "slip": 0.0
+  },
+  {
+   "key": "polymarket_scanner|KXSERIEAGAME-26DEC06ACMPAR-ACM|YES|2026-12-05",
+   "feed": "polymarket_scanner",
+   "ticker": "KXSERIEAGAME-26DEC06ACMPAR-ACM",
+   "side": "YES",
+   "srcs": [
+    "polymarket_scanner"
+   ],
+   "pickIds": [
+    "pm|0xdf396eddba68f26616b7dfde7440d7b6b34e22ade2e30e7596cf2f1b361ac886:yes"
+   ],
+   "version": 1,
+   "ts": 1796466404,
+   "tsPt": "Dec 5, 2026, 2:26 AM PT",
+   "startTs": 1796586300,
+   "game": "Will AC Milan win on 2026-12-06?",
+   "label": "Milan",
+   "league": "SEA",
+   "kind": "moneyline",
+   "verdict": "GOLDEN",
+   "cappers": [
+    "darkumbreon88"
+   ],
+   "why": "Polymarket Scanner Golden; 1 backer(s); best capper score +5.0% on the Polymarket Scanner board (n=0)",
+   "signalPrice": 0.8,
+   "maxPay": 0.85,
+   "limit": 0.82,
+   "ask": 0.8,
+   "filled": true,
+   "result": null,
+   "pnl": null,
+   "kalshi_match": "yes",
+   "kalshi_match_ticker": "KXSERIEAGAME-26DEC06ACMPAR-ACM",
+   "fillPrice": 0.8,
+   "contracts": 5,
+   "fee": 0.06,
+   "cost": 4.0,
+   "slip": 0.0
+  },
+  {
+   "key": "polymarket_scanner|KXNFLGAME-26DEC06JACCHI-JAC|YES|2026-12-05",
+   "feed": "polymarket_scanner",
+   "ticker": "KXNFLGAME-26DEC06JACCHI-JAC",
+   "side": "YES",
+   "srcs": [
+    "polymarket_scanner"
+   ],
+   "pickIds": [
+    "pm|0xe0f0d7dac6ac967cdd2a3002039db64e12a3762580842eb7a979f04ecb5e1857:yes"
+   ],
+   "version": 1,
+   "ts": 1796466404,
+   "tsPt": "Dec 5, 2026, 2:26 AM PT",
+   "startTs": 1796580000,
+   "game": "Jaguars vs. Bears",
+   "label": "Jacksonville",
+   "league": "NFL",
+   "kind": "moneyline",
+   "verdict": "GOLDEN",
+   "cappers": [
+    "lightotunnel35"
+   ],
+   "why": "Polymarket Scanner Golden; 1 backer(s); best capper score +5.0% on the Polymarket Scanner board (n=0)",
+   "signalPrice": 0.4,
+   "maxPay": 0.45,
+   "limit": 0.42,
+   "ask": 0.4,
+   "filled": true,
+   "result": null,
+   "pnl": null,
+   "kalshi_match": "yes",
+   "kalshi_match_ticker": "KXNFLGAME-26DEC06JACCHI-JAC",
+   "fillPrice": 0.4,
+   "contracts": 10,
+   "fee": 0.17,
+   "cost": 4.0,
+   "slip": 0.0
   }
  ],
  "stake": 4.0,
