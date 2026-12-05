@@ -1454,6 +1454,67 @@
      },
      "promoted": null,
      "note": "Kept v1: best challenger K-10 'Mix: slate only \u00b7 20\u201380\u00a2 \u00b7 1h+ ahead': only 3 trades (need 15)"
+    },
+    {
+     "feed": "kalshi_scanner",
+     "t_pt": "Dec 5, 2026, 8:26 AM PT",
+     "ts": 1796488013,
+     "version": 1,
+     "bar": "week-one loose",
+     "rows": 28,
+     "settledMapped": 13,
+     "trainingOnlySettled": 0,
+     "candidates": 40,
+     "current": {
+      "train": {
+       "trade_count": 5,
+       "wins": 4,
+       "losses": 1,
+       "win_rate": 80.0,
+       "net_pnl": 9.12,
+       "max_drawdown_pct": 3.53,
+       "ending_equity": 109.12
+      },
+      "val": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      },
+      "overall": {
+       "trade_count": 5,
+       "wins": 4,
+       "losses": 1,
+       "win_rate": 80.0,
+       "net_pnl": 9.12,
+       "max_drawdown_pct": 3.53,
+       "ending_equity": 109.12
+      }
+     },
+     "pool": {
+      "challengers": 8,
+      "admitted": [],
+      "retired": [],
+      "prior": 0.05
+     },
+     "best": {
+      "name": "Mix: slate only \u00b7 20\u201380\u00a2 \u00b7 1h+ ahead",
+      "metrics": {
+       "trade_count": 4,
+       "wins": 4,
+       "losses": 0,
+       "win_rate": 100.0,
+       "net_pnl": 12.82,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 112.82
+      },
+      "shrunk": 0.2082
+     },
+     "promoted": null,
+     "note": "Kept v1: best challenger K-10 'Mix: slate only \u00b7 20\u201380\u00a2 \u00b7 1h+ ahead': only 4 trades (need 15)"
     }
    ]
   },
@@ -2905,9 +2966,70 @@
      },
      "promoted": null,
      "note": "Kept v1: best challenger P-15 'Mix: any tier \u00b7 $10k+ total \u00b7 top backer $3k+': only 1 trades (need 15)"
+    },
+    {
+     "feed": "polymarket_scanner",
+     "t_pt": "Dec 5, 2026, 8:26 AM PT",
+     "ts": 1796488013,
+     "version": 1,
+     "bar": "week-one loose",
+     "rows": 510,
+     "settledMapped": 50,
+     "trainingOnlySettled": 180,
+     "candidates": 52,
+     "current": {
+      "train": {
+       "trade_count": 1,
+       "wins": 0,
+       "losses": 1,
+       "win_rate": 0.0,
+       "net_pnl": -3.48,
+       "max_drawdown_pct": 3.48,
+       "ending_equity": 96.52
+      },
+      "val": {
+       "trade_count": 0,
+       "wins": 0,
+       "losses": 0,
+       "win_rate": null,
+       "net_pnl": 0.0,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 100.0
+      },
+      "overall": {
+       "trade_count": 1,
+       "wins": 0,
+       "losses": 1,
+       "win_rate": 0.0,
+       "net_pnl": -3.48,
+       "max_drawdown_pct": 3.48,
+       "ending_equity": 96.52
+      }
+     },
+     "pool": {
+      "challengers": 8,
+      "admitted": [],
+      "retired": [],
+      "prior": 0.05
+     },
+     "best": {
+      "name": "Mix: any tier \u00b7 $10k+ total \u00b7 top backer $3k+",
+      "metrics": {
+       "trade_count": 2,
+       "wins": 2,
+       "losses": 0,
+       "win_rate": 100.0,
+       "net_pnl": 10.73,
+       "max_drawdown_pct": 0.0,
+       "ending_equity": 110.73
+      },
+      "shrunk": 0.2019
+     },
+     "promoted": null,
+     "note": "Kept v1: best challenger P-15 'Mix: any tier \u00b7 $10k+ total \u00b7 top backer $3k+': only 2 trades (need 15)"
     }
    ]
   }
  },
- "updated_pt": "Dec 5, 2026, 7:21 AM PT"
+ "updated_pt": "Dec 5, 2026, 8:26 AM PT"
 }
