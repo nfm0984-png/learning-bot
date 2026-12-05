@@ -18,11 +18,11 @@
   "kalshiMatchYesNew": 0
  },
  "grader": {
-  "lastRun": "Dec 5, 2026, 5:28 AM PT",
-  "ts": 1796477319,
-  "picksSettled": 1,
+  "lastRun": "Dec 5, 2026, 7:02 AM PT",
+  "ts": 1796482921,
+  "picksSettled": 6,
   "tradesSettled": 0,
-  "queried": 22
+  "queried": 25
  },
  "learner": {
   "lastRun": "Dec 5, 2026, 5:05 AM PT",
