@@ -1,6 +1,6 @@
 {
- "updatedPt": "Dec 5, 2026, 8:26 AM PT",
- "updatedTs": 1796488013,
+ "updatedPt": "Dec 5, 2026, 8:27 AM PT",
+ "updatedTs": 1796488052,
  "safetyRulesSince": "Dec 4, 2026, 11:29 PM PT",
  "note": "Paper only. 'Ready' only means every check passes and Noel should be asked; nothing ever turns live by itself.",
  "feeds": {
@@ -97,7 +97,7 @@
      "id": "beats",
      "name": "Beats the scanner's plain picks (same window)",
      "ok": true,
-     "value": "learner -$3.48 (1) vs plain -$9.92 (14 settled of 128 picks)"
+     "value": "learner -$3.48 (1) vs plain -$9.92 (14 settled of 143 picks)"
     },
     {
      "id": "rules",
@@ -109,7 +109,7 @@
      "id": "kalshi",
      "name": "Picks it trades have a matching Kalshi market (90%+)",
      "ok": true,
-     "value": "13 of 13 paper trades (100%) \u00b7 all scanner picks: 249 of 478 (52%)"
+     "value": "14 of 14 paper trades (100%) \u00b7 all scanner picks: 290 of 541 (54%)"
     }
    ],
    "settled": 1,
@@ -117,11 +117,11 @@
    "l": 1,
    "pnl": -3.48,
    "baseline": {
-    "picks": 128,
+    "picks": 143,
     "settled": 14,
     "w": 6,
     "l": 8,
-    "open": 114,
+    "open": 129,
     "pnl": -9.92,
     "perPick": -0.709
    },
@@ -131,14 +131,14 @@
     "items": []
    },
    "kalshiMatch": {
-    "tradedPicks": 13,
-    "tradedWithMatch": 13,
+    "tradedPicks": 14,
+    "tradedWithMatch": 14,
     "tradedShare": 1.0,
-    "allPicks": 510,
-    "checked": 478,
-    "withMatch": 249,
-    "allShare": 0.521,
-    "unchecked": 32
+    "allPicks": 576,
+    "checked": 541,
+    "withMatch": 290,
+    "allShare": 0.536,
+    "unchecked": 35
    },
    "next": "Still learning on paper: 30+ settled picks; Up after fees"
   }

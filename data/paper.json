@@ -1016,6 +1016,45 @@
    "fee": 0.13,
    "cost": 3.85,
    "slip": 0.0
+  },
+  {
+   "key": "polymarket_scanner|KXNCAAFTOTAL-26DEC05INDUCLA-38|YES|2026-12-05",
+   "feed": "polymarket_scanner",
+   "ticker": "KXNCAAFTOTAL-26DEC05INDUCLA-38",
+   "side": "YES",
+   "srcs": [
+    "polymarket_scanner"
+   ],
+   "pickIds": [
+    "pm|0xef4d767e43ae31882ca9b8d981efd5d34bdcb5b987f4578e31ea8ef10e41fd2b:yes"
+   ],
+   "version": 1,
+   "ts": 1796488047,
+   "tsPt": "Dec 5, 2026, 8:27 AM PT",
+   "startTs": 1796518800,
+   "game": "Indiana vs. UCLA: O/U 37.5",
+   "label": "Over 37.5 points",
+   "league": "CFB",
+   "kind": "total",
+   "verdict": "GOLDEN",
+   "cappers": [
+    "primm"
+   ],
+   "why": "Polymarket Scanner Golden; 1 backer(s); best capper score +5.0% on the Polymarket Scanner board (n=0); stake 3.4\u00d7 usual",
+   "signalPrice": 0.57,
+   "maxPay": 0.62,
+   "limit": 0.59,
+   "ask": 0.57,
+   "filled": true,
+   "result": null,
+   "pnl": null,
+   "kalshi_match": "yes",
+   "kalshi_match_ticker": "KXNCAAFTOTAL-26DEC05INDUCLA-38",
+   "fillPrice": 0.57,
+   "contracts": 7,
+   "fee": 0.13,
+   "cost": 3.99,
+   "slip": 0.0
   }
  ],
  "stake": 4.0,
