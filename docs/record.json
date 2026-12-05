@@ -1,7 +1,7 @@
 {
  "source": "learning-bot",
- "generatedPt": "Dec 5, 2026, 7:39 AM PT",
- "generatedTs": 1796485158,
+ "generatedPt": "Dec 5, 2026, 8:05 AM PT",
+ "generatedTs": 1796486702,
  "freshStartTs": 1796400900,
  "freshStartPt": "Dec 4, 2026, 8:15 AM PT",
  "unit": "$4 paper per passed pick",
@@ -9,7 +9,7 @@
   "startPt": "Dec 4, 2026, 8:15 AM PT",
   "endPt": "Dec 6, 2026, 8:15 AM PT",
   "status": "Running",
-  "passed": 4,
+  "passed": 3,
   "total": 6
  },
  "feeds": {
@@ -22,13 +22,13 @@
     "reason": "verdict LEAN not in STRONG+GOOD",
     "n": 8
    },
-   "w": 3,
+   "w": 4,
    "l": 2,
-   "open": 9,
-   "pnl": 2.33,
+   "open": 8,
+   "pnl": 5.21,
    "fills": 14,
    "misses": 0,
-   "winRate": 60.0,
+   "winRate": 66.7,
    "version": 1,
    "readiness": {
     "status": "Not ready",
@@ -46,25 +46,25 @@
     "n": 288
    },
    "w": 0,
-   "l": 0,
-   "open": 13,
-   "pnl": 0,
+   "l": 1,
+   "open": 12,
+   "pnl": -3.48,
    "fills": 13,
    "misses": 0,
-   "winRate": null,
+   "winRate": 0.0,
    "version": 1,
    "readiness": {
     "status": "Not ready",
-    "passed": 2,
+    "passed": 3,
     "total": 5
    }
   }
  },
  "combined": {
-  "w": 3,
-  "l": 2,
-  "open": 22,
-  "pnl": 2.33,
+  "w": 4,
+  "l": 3,
+  "open": 20,
+  "pnl": 1.73,
   "fills": 27,
   "misses": 0
  }

@@ -30,15 +30,17 @@
    "limit": 0.7,
    "ask": 0.68,
    "filled": true,
-   "result": null,
-   "pnl": null,
+   "result": "L",
+   "pnl": -3.48,
    "fillPrice": 0.68,
    "contracts": 5,
    "fee": 0.08,
    "cost": 3.4,
    "slip": 0.0,
    "kalshi_match": "yes",
-   "kalshi_match_ticker": "KXSERIEAGAME-26DEC05MONCOM-COM"
+   "kalshi_match_ticker": "KXSERIEAGAME-26DEC05MONCOM-COM",
+   "settledTs": 1796486702,
+   "settledPt": "Dec 5, 2026, 8:05 AM PT"
   },
   {
    "key": "kalshi_scanner|KXNBAGAME-26DEC04PHIATL-ATL|YES|2026-12-04",
@@ -360,13 +362,15 @@
    "limit": 0.59,
    "ask": 0.57,
    "filled": true,
-   "result": null,
-   "pnl": null,
+   "result": "W",
+   "pnl": 2.88,
    "fillPrice": 0.57,
    "contracts": 7,
    "fee": 0.13,
    "cost": 3.99,
-   "slip": 0.0
+   "slip": 0.0,
+   "settledTs": 1796486702,
+   "settledPt": "Dec 5, 2026, 8:05 AM PT"
   },
   {
    "key": "kalshi_scanner|KXLALIGAGAME-26DEC05VILRSO-VIL|YES|2026-12-04",
@@ -1017,7 +1021,7 @@
  "stake": 4.0,
  "freshStartPt": "Dec 4, 2026, 8:15 AM PT",
  "note": "Paper book restarted at the fresh start. Pre-reset book is in backup/2026-12-04 (it had 0 trades).",
- "gradedAt": "Dec 5, 2026, 7:02 AM PT",
+ "gradedAt": "Dec 5, 2026, 8:05 AM PT",
  "safetyRules": {
   "since": "Dec 4, 2026, 11:29 PM PT",
   "sinceTs": 1796455749,
