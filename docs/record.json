@@ -1,7 +1,7 @@
 {
  "source": "learning-bot",
- "generatedPt": "Dec 4, 2026, 11:53 PM PT",
- "generatedTs": 1796457191,
+ "generatedPt": "Dec 5, 2026, 12:34 AM PT",
+ "generatedTs": 1796459673,
  "freshStartTs": 1796400900,
  "freshStartPt": "Dec 4, 2026, 8:15 AM PT",
  "unit": "$4 paper per passed pick",
@@ -38,12 +38,12 @@
   },
   "polymarket_scanner": {
    "label": "Polymarket Scanner",
-   "screened": 273,
+   "screened": 299,
    "passed": 1,
-   "skipped": 272,
+   "skipped": 298,
    "topSkip": {
     "reason": "no Kalshi market (training only)",
-    "n": 199
+    "n": 225
    },
    "w": 0,
    "l": 0,

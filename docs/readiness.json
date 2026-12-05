@@ -1,6 +1,6 @@
 {
- "updatedPt": "Dec 4, 2026, 11:53 PM PT",
- "updatedTs": 1796457191,
+ "updatedPt": "Dec 5, 2026, 12:34 AM PT",
+ "updatedTs": 1796459673,
  "safetyRulesSince": "Dec 4, 2026, 11:29 PM PT",
  "note": "Paper only. 'Ready' only means every check passes and Noel should be asked; nothing ever turns live by itself.",
  "feeds": {
@@ -109,7 +109,7 @@
      "id": "kalshi",
      "name": "Picks it trades have a matching Kalshi market (90%+)",
      "ok": false,
-     "value": "1 of 1 paper trades (100%), needs 5+ to judge \u00b7 all scanner picks: 87 of 268 (32%)"
+     "value": "1 of 1 paper trades (100%), needs 5+ to judge \u00b7 all scanner picks: 100 of 294 (34%)"
     }
    ],
    "settled": 0,
@@ -134,10 +134,10 @@
     "tradedPicks": 1,
     "tradedWithMatch": 1,
     "tradedShare": 1.0,
-    "allPicks": 273,
-    "checked": 268,
-    "withMatch": 87,
-    "allShare": 0.325,
+    "allPicks": 299,
+    "checked": 294,
+    "withMatch": 100,
+    "allShare": 0.34,
     "unchecked": 5
    },
    "next": "Still learning on paper: 30+ settled picks; Up after fees; Beats the scanner's plain picks (same window); Picks it trades have a matching Kalshi market (90%+)"
