@@ -1,6 +1,6 @@
 {
- "updatedPt": "Dec 5, 2026, 3:56 AM PT",
- "updatedTs": 1796471771,
+ "updatedPt": "Dec 5, 2026, 4:10 AM PT",
+ "updatedTs": 1796472601,
  "safetyRulesSince": "Dec 4, 2026, 11:29 PM PT",
  "note": "Paper only. 'Ready' only means every check passes and Noel should be asked; nothing ever turns live by itself.",
  "feeds": {
@@ -97,7 +97,7 @@
      "id": "beats",
      "name": "Beats the scanner's plain picks (same window)",
      "ok": false,
-     "value": "learner +$0.00 (0) vs plain -$7.72 (5 settled of 104 picks)"
+     "value": "learner +$0.00 (0) vs plain -$7.44 (7 settled of 104 picks)"
     },
     {
      "id": "rules",
@@ -118,12 +118,12 @@
    "pnl": 0,
    "baseline": {
     "picks": 104,
-    "settled": 5,
-    "w": 2,
-    "l": 3,
-    "open": 99,
-    "pnl": -7.72,
-    "perPick": -1.544
+    "settled": 7,
+    "w": 3,
+    "l": 4,
+    "open": 97,
+    "pnl": -7.44,
+    "perPick": -1.063
    },
    "safety": {
     "new": 0,

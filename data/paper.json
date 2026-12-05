@@ -822,7 +822,7 @@
  "stake": 4.0,
  "freshStartPt": "Dec 4, 2026, 8:15 AM PT",
  "note": "Paper book restarted at the fresh start. Pre-reset book is in backup/2026-12-04 (it had 0 trades).",
- "gradedAt": "Dec 5, 2026, 3:13 AM PT",
+ "gradedAt": "Dec 5, 2026, 4:10 AM PT",
  "safetyRules": {
   "since": "Dec 4, 2026, 11:29 PM PT",
   "sinceTs": 1796455749,
