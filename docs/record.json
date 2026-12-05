@@ -1,7 +1,7 @@
 {
  "source": "learning-bot",
- "generatedPt": "Dec 5, 2026, 3:13 AM PT",
- "generatedTs": 1796469215,
+ "generatedPt": "Dec 5, 2026, 3:21 AM PT",
+ "generatedTs": 1796469719,
  "freshStartTs": 1796400900,
  "freshStartPt": "Dec 4, 2026, 8:15 AM PT",
  "unit": "$4 paper per passed pick",
@@ -15,12 +15,12 @@
  "feeds": {
   "kalshi_scanner": {
    "label": "Kalshi Scanner",
-   "screened": 23,
+   "screened": 27,
    "passed": 14,
-   "skipped": 9,
+   "skipped": 13,
    "topSkip": {
     "reason": "verdict LEAN not in STRONG+GOOD",
-    "n": 6
+    "n": 8
    },
    "w": 3,
    "l": 2,
